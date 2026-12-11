@@ -1,0 +1,17 @@
+{
+  "environment": "production",
+  "project": "OpsPulse",
+  "volumes": [
+    {
+      "currentSizeMB": 0.0,
+      "deletedAt": null,
+      "id": "d1c5427d-6f5a-4b7a-8e35-523480a0af47",
+      "isPendingDeletion": false,
+      "mountPath": "/data",
+      "name": "opspulse-redis-volume",
+      "serviceName": "opspulse-redis",
+      "sizeMB": 500,
+      "status": "Ready"
+    }
+  ]
+}

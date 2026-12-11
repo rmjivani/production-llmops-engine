@@ -1,0 +1,61 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /Users/rizwan/Documents/AD331/production-llmops-engine/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/rizwan/Documents/AD331/production-llmops-engine
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 51 items / 8 deselected / 43 selected
+
+tests/test_health_e2e.py::test_input_validation[payload0] PASSED         [  2%]
+tests/test_health_e2e.py::test_input_validation[payload1] PASSED         [  4%]
+tests/test_health_e2e.py::test_input_validation[payload2] PASSED         [  6%]
+tests/test_health_e2e.py::test_input_validation[payload3] PASSED         [  9%]
+tests/test_health_e2e.py::test_input_validation[payload4] PASSED         [ 11%]
+tests/test_health_e2e.py::test_input_validation[payload5] PASSED         [ 13%]
+tests/test_health_e2e.py::test_input_validation[payload6] PASSED         [ 16%]
+tests/test_health_e2e.py::test_http_input_errors_are_bounded_and_secret_safe PASSED [ 18%]
+tests/test_health_e2e.py::test_upstream_error_never_echoes_provider_exception PASSED [ 20%]
+tests/test_health_e2e.py::test_cockpit_assets_and_local_host_protection PASSED [ 23%]
+tests/test_health_e2e.py::test_public_mode_requires_strong_token PASSED  [ 25%]
+tests/test_health_e2e.py::test_public_mode_auth_and_fail_closed PASSED   [ 27%]
+tests/test_semantic_cache.py::test_cosine_distance_conversion[0-1] PASSED [ 30%]
+tests/test_semantic_cache.py::test_cosine_distance_conversion[0.05-0.95] PASSED [ 32%]
+tests/test_semantic_cache.py::test_cosine_distance_conversion[0.4-0.6] PASSED [ 34%]
+tests/test_semantic_cache.py::test_cosine_distance_conversion[2--1] PASSED [ 37%]
+tests/test_semantic_cache.py::test_invalid_distances_are_rejected[nan] PASSED [ 39%]
+tests/test_semantic_cache.py::test_invalid_distances_are_rejected[inf] PASSED [ 41%]
+tests/test_semantic_cache.py::test_invalid_distances_are_rejected[-0.1] PASSED [ 44%]
+tests/test_semantic_cache.py::test_invalid_distances_are_rejected[2.1] PASSED [ 46%]
+tests/test_semantic_cache.py::test_threshold_boundary[0.05-True] PASSED  [ 48%]
+tests/test_semantic_cache.py::test_threshold_boundary[0.0500000001-False] PASSED [ 51%]
+tests/test_semantic_cache.py::test_namespace_changes_with_model_policy_and_pricing PASSED [ 53%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[What is the password reset procedure today?] PASSED [ 55%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[What is my password reset procedure?] PASSED [ 58%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[What is the password reset procedure for test@example.invalid?] PASSED [ 60%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[What is the password reset procedure? Check whether VPN is down.] PASSED [ 62%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[Do not explain the company password reset procedure.] PASSED [ 65%]
+tests/test_semantic_cache.py::test_unsafe_eligibility_prevents_reads_and_writes[What is the equivalent procedure for a production Kubernetes cluster?] PASSED [ 67%]
+tests/test_semantic_cache.py::test_force_refresh_bypasses_a_primed_cache PASSED [ 69%]
+tests/test_semantic_cache.py::test_memoized_query_vectors_still_query_redis PASSED [ 72%]
+tests/test_semantic_cache.py::test_defense_in_depth_blocks_tool_dependent_response PASSED [ 74%]
+tests/test_semantic_cache.py::test_redis_failure_generates_without_storing PASSED [ 76%]
+tests/test_semantic_cache.py::test_redis_cache_write_failure_preserves_response PASSED [ 79%]
+tests/test_tracing.py::test_usage_cost_distinguishes_uncached_input_cached_input_and_output PASSED [ 81%]
+tests/test_tracing.py::test_base_url_takes_precedence_and_host_is_supported PASSED [ 83%]
+tests/test_tracing.py::test_trace_link_delegates_to_sdk_and_works_with_plural_path PASSED [ 86%]
+tests/test_tracing.py::test_otel_context_propagates_to_thread_and_resets PASSED [ 88%]
+tests/test_tracing.py::test_tool_loop_records_sdk_root_children_usage_and_sanitization PASSED [ 90%]
+tests/test_tracing.py::test_otlp_receipt_does_not_confuse_rejection_or_invalid_body_with_success[200--0] PASSED [ 93%]
+tests/test_tracing.py::test_otlp_receipt_does_not_confuse_rejection_or_invalid_body_with_success[200-{"partialSuccess":{"rejectedSpans":2}}-2] PASSED [ 95%]
+tests/test_tracing.py::test_otlp_receipt_does_not_confuse_rejection_or_invalid_body_with_success[200-invalid-json-None] PASSED [ 97%]
+tests/test_tracing.py::test_otlp_receipt_does_not_confuse_rejection_or_invalid_body_with_success[403-{"error":"permission denied"}-None] PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /Users/rizwan/Documents/AD331/production-llmops-engine/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 43 passed, 8 deselected, 1 warning in 1.39s ==================

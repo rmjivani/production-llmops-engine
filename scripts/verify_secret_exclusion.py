@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 
@@ -68,9 +69,14 @@ def main():
     fingerprints = tuple(config[name].encode() for name in CREDENTIAL_NAMES if config.get(name))
     if len(fingerprints) < 3:
         raise RuntimeError("At least the configured provider credentials are needed for the scan")
+    production_token = Path(".opspulse/railway-access-token")
+    if production_token.is_file():
+        token = production_token.read_bytes().strip()
+        if token:
+            fingerprints += (token,)
     try:
         scan_git(fingerprints)
-        for image in ("opspulse-app:latest", "opspulse-qa:latest"):
+        for image in sys.argv[1:] or ("opspulse-app:latest", "opspulse-qa:latest"):
             scan_image(image, fingerprints)
     except RuntimeError as error:
         raise SystemExit(str(error)) from None

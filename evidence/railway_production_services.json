@@ -1,0 +1,74 @@
+[
+  {
+    "id": "96aa5116-07bf-4eca-8d26-8dbb16e24162",
+    "name": "opspulse-api",
+    "isLinked": true,
+    "source": null,
+    "status": "SUCCESS",
+    "deploymentStopped": false,
+    "deploymentId": "3ce5e2b0-0db2-439b-917f-3d0b4d957d35",
+    "latestDeployment": {
+      "id": "3ce5e2b0-0db2-439b-917f-3d0b4d957d35",
+      "status": "SUCCESS",
+      "createdAt": "2026-12-11T20:09:44.607Z",
+      "deploymentStopped": false
+    },
+    "url": "https://opspulse-api-production-a7ccbdfc.up.railway.app",
+    "volumes": [],
+    "regions": [
+      {
+        "name": "ams",
+        "location": null,
+        "configured": 1
+      }
+    ],
+    "replicas": {
+      "configured": 1,
+      "running": 1,
+      "crashed": 0,
+      "exited": 0,
+      "total": 1
+    },
+    "volumeMigrating": false
+  },
+  {
+    "id": "dd4659f1-412c-4470-ab97-4fbd999222ce",
+    "name": "opspulse-redis",
+    "isLinked": false,
+    "source": null,
+    "status": "SUCCESS",
+    "deploymentStopped": false,
+    "deploymentId": "661328d6-1985-4b5f-9696-0ddfcda5175b",
+    "latestDeployment": {
+      "id": "661328d6-1985-4b5f-9696-0ddfcda5175b",
+      "status": "SUCCESS",
+      "createdAt": "2026-12-11T20:03:39.641Z",
+      "deploymentStopped": false
+    },
+    "url": null,
+    "volumes": [
+      {
+        "name": "opspulse-redis-volume",
+        "mountPath": "/data",
+        "currentSizeMb": 0.0,
+        "sizeMb": 500,
+        "state": "READY"
+      }
+    ],
+    "regions": [
+      {
+        "name": "ams",
+        "location": null,
+        "configured": 1
+      }
+    ],
+    "replicas": {
+      "configured": 1,
+      "running": 1,
+      "crashed": 0,
+      "exited": 0,
+      "total": 1
+    },
+    "volumeMigrating": false
+  }
+]

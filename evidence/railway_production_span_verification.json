@@ -1,0 +1,7 @@
+{
+  "requests": 18,
+  "provider_spans": 4,
+  "tool_spans": 1,
+  "parent_child_relationships": "passed",
+  "positive_durations": "passed"
+}

@@ -2,7 +2,7 @@
 
 OpsPulse is AD331’s enterprise IT operations assistant. It answers synthetic IT policy questions and looks up incidents and service health in read-only simulated systems. FastAPI serves an operations cockpit with live cache outcomes, provider usage, estimated savings, and a measured execution waterfall.
 
-The verified local stack runs at [127.0.0.1:8020](http://127.0.0.1:8020/). Railway deployment and the video recording are **PENDING**.
+The verified local stack runs at [127.0.0.1:8020](http://127.0.0.1:8020/). The production cockpit runs on Railway at [https://opspulse-api-production-a7ccbdfc.up.railway.app](https://opspulse-api-production-a7ccbdfc.up.railway.app/). The video recording is **PENDING**.
 
 ## Architecture
 
@@ -10,9 +10,9 @@ The verified local stack runs at [127.0.0.1:8020](http://127.0.0.1:8020/). Railw
 flowchart LR
     B["Browser / API client"]
     B --> L["Local loopback :8020"]
-    B -.-> E["Planned Railway TLS edge load balancer"]
+    B --> E["Railway TLS edge load balancer"]
     L --> A["FastAPI / Uvicorn app container"]
-    E -.-> A
+    E --> A
     A --> M["MiniLM CPU inference and vector memo"]
     A --> R["Private Redis Stack / RediSearch HNSW"]
     R --> V["Persistent volume at /data"]
@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Local.** Compose publishes the app on IPv4 loopback only. Redis joins an internal network with no host port. The app joins that network and a separate egress network for provider calls.
-- **Planned Railway topology.** The TLS edge will route HTTP to the FastAPI container. Redis will run in the same Railway environment with authenticated access over the private mesh and a persistent volume. The Redis Dockerfile builds from the same Redis Stack image verified locally. [Railway private networking](https://docs.railway.com/networking/private-networking)
+- **Railway.** The TLS edge routes HTTPS to `opspulse-api`. `opspulse-redis` runs in the same `production` environment, with authentication over private networking and a 500 MB persistent volume. [Railway private networking](https://docs.railway.com/networking/private-networking)
 
 ### Cache lifecycle
 
@@ -109,6 +109,7 @@ curl -fsS http://127.0.0.1:8020/api/chat \
 | `LANGFUSE_BASE_URL` | Project’s HTTPS regional origin | Primary regional API origin. SDK fallback is `https://cloud.langfuse.com`. |
 | `LANGFUSE_HOST` | Unset | Regional API origin alias used when `LANGFUSE_BASE_URL` is empty |
 | `LANGFUSE_TRACING_ENABLED` | `true` | Enables SDK export when both keys are present |
+| `LOG_OTLP_RECEIPTS` | `false` | Log only OTLP status, rejected-span count, and trace IDs. Enabled on Railway. |
 | `REDIS_URL` | `redis://127.0.0.1:6379/0` | Redis Stack URL. Compose supplies `redis://redis:6379/0`. Set an authenticated private URL in Railway. |
 | `SEMANTIC_CACHE_THRESHOLD` | `0.95` | Minimum similarity, range 0.95–1.00 |
 | `CACHE_NAMESPACE` | `local` | Deployment/cache prefix and shared public budget scope |
@@ -162,16 +163,37 @@ The measured warm Redis and backend p95 targets passed. First-seen query vectors
 
 The unrelated reset vs. staging-access pair measured 0.36534739. The equivalent “Can you explain…” vs. “What is…” reset wording measured 0.94469810 and remains below the threshold. The results demonstrate behavior for these pairs. Other phrasings and possible collisions remain an evaluation concern.
 
-## Railway deployment plan
+## Railway production
 
-Deployment is **PENDING**. Proceed once an authorized project owner approves a deployment budget and a private staging environment.
+The originally linked `tender-gratitude` project was renamed in place to `OpsPulse`. Both services run in `production` in the Amsterdam region (`ams`) with one replica each. No Git remote was configured or used for deployment.
 
-1. Configure two Railway container services in one environment and region. Deploy Redis from [deploy/redis/Dockerfile](deploy/redis/Dockerfile) using `deploy/redis` as the build context. Attach a persistent volume at `/data`, supply a generated URL-safe `REDIS_PASSWORD` via sealed configuration, and keep public networking and TCP proxying disabled. The authenticated image’s local smoke check exercised RediSearch index creation and the ACL-limited budget script. [Railway volumes](https://docs.railway.com/volumes)
-2. Configure the app service to build the root [Dockerfile](Dockerfile) and set its readiness path to `/health`. Set `PUBLIC_MODE=true`, a strong `APP_ACCESS_TOKEN`, a unique `CACHE_NAMESPACE`, and `REDIS_URL` using the private Redis DNS address, port 6379, default username, and the configured Redis password. Supply OpenAI and Langfuse project keys and the actual regional origin via the service’s secret configuration. Set spend alerts/limits, a deployment-aligned provider quota, and gateway access controls. Start with one replica for consistent cockpit counters. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
-3. When authorized to upload, a linked CLI can apply code to the existing services with `railway up ./deploy/redis --path-as-root --service redis` and `railway up --service opspulse`. Retain the Git and Railway ignore rules. Verify the private app and Redis readiness and project trace permissions, then enable only the app’s HTTPS domain at the edge. [Railway CLI deployment](https://docs.railway.com/cli/deploying)
-4. Initial sizing estimate is 1 vCPU and 512 MiB–1 GiB RAM for the app, 0.5 vCPU and 512 MiB RAM for Redis, and a 1 GiB Redis volume. Verify runtime consumption with Railway metrics. A planning scenario averaging a combined 0.6 GB RAM and 0.10 vCPU with 1 GB of storage is about USD $8.15/month before egress and provider charges. Current posted rates and minimum plan charges apply. [Railway pricing](https://docs.railway.com/pricing)
+| Service | Runtime and limits | Access |
+| --- | --- | --- |
+| `opspulse-api` | Root multi-stage Dockerfile, locked uv dependencies, UID 10001 configured, 1 vCPU and 750 MB | [Railway HTTPS cockpit](https://opspulse-api-production-a7ccbdfc.up.railway.app/) on container port 8000, with Railway readiness on `/health` |
+| `opspulse-redis` | Pinned Redis Stack 7.4.0-v8 with RediSearch 2.10.20, 0.5 vCPU and 500 MB RAM, Redis maxmemory 256 MiB, 500 MB persistent volume at `/data` | Authenticated private DNS at `opspulse-redis.railway.internal:6379` |
 
-Local access is loopback-restricted. Public mode requires a bearer token and uses Redis-backed request and provider-call limits shared across replicas. Provider quota checks fail closed, cache access uses bounded timeouts, and the app caps body size (8 KiB), message length (1,200), concurrent requests, completion tokens and tool rounds. The cockpit inserts model content with `textContent`, uses a restrictive Content Security Policy, and keeps typed authorization tokens in memory. Review access, retention, DLP and tenant isolation before using real enterprise data.
+Railway has no public Redis domain or TCP proxy. The Redis service logged a successful authenticated `PING` and `FT._LIST` before the API upload. An authenticated Redis URL resolves the private DNS and password through Railway service-variable references. [Private networking evidence](evidence/railway_redis_private_network.json) · [Redis deployment logs](evidence/railway_redis_runtime.ndjson)
+
+The app’s public `/health` returned HTTP 200 with Redis, vector index, embeddings, and Langfuse project resolution ready. Requests to `/api/chat` or `/metrics` without authorization returned HTTP 401. Public mode uses the application’s bearer token, Redis-backed 25 chat requests per minute and eight provider invocations per 24-hour budget window, two concurrent chats, 400 completion tokens per invocation, and the existing input and timeout bounds. The public cockpit serves a token prompt. On this workspace the generated access token is in the owner-only, ignored `.opspulse/railway-access-token`. Use it through the cockpit’s **Access token** field.
+
+Uploads used the authenticated Railway CLI and separately allowlisted source contexts. The API archive contained 22 files. Redis was built from just its Dockerfile, startup script, and ignore file. The archives omit dotenv files, histories, virtual environments, audit artifacts, and screenshots. The first API container build failed because Railway requires an ID on cache mounts. Removing those optional mounts kept the dependency installation locked and portable. [Upload manifest](evidence/railway_api_upload_manifest.txt) · [Initial build rejection](evidence/railway_api_failed_build.ndjson)
+
+The account entered deployment with a $5 trial grant, no default payment method, and no paid usage subscription. Resource use draws down the trial grant. The final check reported $0.000263 in usage and $4.999737 in remaining trial credit. The control plane confirmed the API’s 1 vCPU setting. Service metrics and the RailQL gauge reported a 10-core limit, so runtime enforcement of the cap remains unverified. [Railway trial policy](https://docs.railway.com/pricing/free-plan) · [Cloud audit](audit/OpsPulse_Final_Cloud_Audit.txt)
+
+### Production measurements
+
+The seeded policy request returned MISS and used 354 input and 112 output tokens. The expected paraphrase then returned HIT at **0.99787902832031**, avoiding 466 tokens and an estimated $0.0003208. Force refresh returned BYPASS and used fresh provider tokens. The simulated incident returned BYPASS and ran one tool and two model invocations. The four provider invocations in this verification had an estimated combined cost of $0.0011348. [Production responses and measurements](evidence/railway_production_verification.ndjson)
+
+| Production measurement | Samples | Median | p95 |
+| --- | ---: | ---: | ---: |
+| Warm backend cache hit | 10 | 2.107 ms | 6.101 ms |
+| Warm Redis vector search | 10 | 1.089 ms | 4.991 ms |
+| Warm external HTTPS round trip | 10 | 215.012 ms | 312.790 ms |
+| First-seen embedding span | 4 | 39.435 ms | 46.200 ms |
+| First-seen backend cache hit | 4 | 43.657 ms | 49.280 ms |
+| First-seen external HTTPS round trip | 4 | 268.465 ms | 321.514 ms |
+
+The measured warm backend and Redis targets passed in this run. First-seen vectors and external network round trips have different latency distributions. p95 is nearest-rank in these small samples. [Production benchmark](evidence/railway_production_verification.ndjson)
 
 ## AI audit and limitations
 
@@ -180,8 +202,8 @@ The exact initial request is in [ai_prompt_log.md](ai_prompt_log.md). Commit `eb
 - Cached answers are limited to three synthetic policies. There is no session conversation history. Operational fixture results are static simulations.
 - Counters and the vector memo are process-local. Redis uses a single persistent node in this configuration. The production cloud scale and decoupled metrics storage are unverified.
 - Redaction detects recognizable identifiers and known secret values. Arbitrary personal data should stay out of requests. Free-form inputs still go to the LLM after best-effort redaction.
-- Only the ARM64 runtime has local performance evidence. The FP32 portable model remains a compatibility option with separate vector namespaces.
-- Langfuse recorded an actual OTLP delivery acknowledgement. Dashboard read-back requires the project’s `traces:read` permission. Deployment and recording remain pending.
+- Local ARM64 and Railway production measurements are reported separately. Latency depends on the embedding artifact, whether the vector is memoized, workload, and network path.
+- Langfuse acknowledged 18 of 18 sampled Railway request traces with HTTP 200 and zero rejected spans. The local and production OTLP delivery checks are separate from stored Cloud observation read-back. The earlier automated read-back returned HTTP 403 under the ingestion key. The supplied visual dashboard evidence is for the local application’s Cloud traces. The recording remains pending. [User-supplied visual evidence](evidence/langfuse_visual_verification.txt)
 
 ## Evidence
 
@@ -200,3 +222,7 @@ The exact initial request is in [ai_prompt_log.md](ai_prompt_log.md). Commit `eb
 | [Secret exclusion](evidence/secret_exclusion.txt) | Value-free Git and image-layer checks |
 | [Browser verification](evidence/browser_cockpit_verification.txt) | Chromium checks against the live cockpit |
 | [Final audit](audit/OpsPulse_Final_Local_Audit.txt) and [recording reference](audit/OpsPulse_Recording_Reference.md) | Rubric status, remaining prerequisites and exact recording steps |
+| [Railway preflight](evidence/railway_trial_preflight.txt) and [production service inventory](evidence/railway_production_services.json) | Trial eligibility and deployed services |
+| [Production HTTPS scenarios and benchmark](evidence/railway_production_verification.ndjson) and [browser verification](evidence/railway_production_browser.txt) | Observed requests, timing samples, and the live cockpit |
+| [Production OTLP receipts](evidence/railway_langfuse_otlp_receipts.json) and [visual evidence](evidence/langfuse_visual_verification.txt) | Production delivery acceptance and separate dashboard verification of local traces |
+| [Cloud handoff](audit/OpsPulse_Final_Cloud_Audit.txt) | Production status, resource usage, rubric and remaining captures |

@@ -1,0 +1,17 @@
+{
+  "deployment_id": "3ce5e2b0-0db2-439b-917f-3d0b4d957d35",
+  "status": "SUCCESS",
+  "replicas": 1,
+  "healthcheck": "/health",
+  "resource_override": {
+    "containers": {
+      "cpu": 1,
+      "memoryBytes": 750000000
+    }
+  },
+  "regions": {
+    "ams": {
+      "numReplicas": 1
+    }
+  }
+}

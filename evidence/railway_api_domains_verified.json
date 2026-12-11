@@ -1,0 +1,13 @@
+{
+  "domains": [
+    {
+      "id": "e241bdc1-f5a5-44b1-b345-25c2c7d7fd73",
+      "domain": "opspulse-api-production-a7ccbdfc.up.railway.app",
+      "type": "service",
+      "targetPort": 8000,
+      "syncStatus": "ACTIVE",
+      "createdAt": "2026-12-11T20:11:51.385+00:00",
+      "updatedAt": "2026-12-11T20:11:52.199+00:00"
+    }
+  ]
+}

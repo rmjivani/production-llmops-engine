@@ -97,7 +97,7 @@ def main():
                 "scenario": label, "https_round_trip_ms": round(envelope_ms, 3),
                 **{key: payload[key] for key in (
                     "cache_status", "bypass_reason", "similarity", "latency_ms", "embedding_memoized",
-                    "prompt_tokens", "completion_tokens", "estimated_generation_cost_usd", "tokens_saved",
+                    "model", "prompt_tokens", "completion_tokens", "estimated_generation_cost_usd", "tokens_saved",
                     "estimated_cost_saved_usd", "trace_id", "tool_calls", "spans",
                 )},
                 "trace_url": redact(payload["trace_url"], secrets),

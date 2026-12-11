@@ -1,0 +1,46 @@
+Railway trial preflight — December 11, 2026
+
+Railway CLI 5.80.3 confirmed tender-gratitude and the production environment.
+The project had zero services and zero volumes. The Railway workspace held
+one project. The authenticated account returned isVerified=true.
+The project later accepted the requested rename to OpsPulse.
+
+Billing fields from Railway's authenticated API before provisioning
+  isTrialing: true
+  trialDaysRemaining: 30
+  creditBalance: 5 USD
+  remainingUsageCreditBalance: 5 USD
+  currentUsage: 0
+  isUsageSubscriber: false
+  customer state: INACTIVE
+  hasDefaultPaymentMethod: false
+  plan envelope: HOBBY
+
+The plan label describes the available feature envelope. The billing
+customer was trialing, with no paid usage subscription or payment method.
+The usage CLI showed current usage and current bill at 0 USD and no custom
+workspace limit. No workspace spending limit or subscription was changed.
+
+The trial documents describe a one-time $5 grant with 30-day expiry,
+a 1 GB RAM limit, shared vCPUs, and five services per project. Verification
+confirmed an authenticated registered account. OpsPulse uses provider HTTPS
+on 443 and Redis on same-environment private networking. Railway support
+also confirms outbound HTTPS on 443 for limited trial accounts.
+  https://docs.railway.com/pricing/free-plan
+  https://docs.railway.com/pricing/cost-control
+  https://station.railway.com/questions/limited-trial-outbound-connectivity-b0b9dc11
+
+The existing local application returned HTTP 200. Deployment contexts were
+staged from an explicit file allowlist without .env, Git history, virtual
+environments, private token storage, or evidence files.
+
+Initial Railway diagnostics, observed before a successful source upload
+  Project Update accepted the OpsPulse name.
+  The API Builder enum rejects DOCKERFILE. Local upload auto-detects it.
+  Railway declined an EXEC readiness check because it requires the
+  Liveness Checks feature flag. A one-time authenticated in-container
+  Redis readiness probe provides a live PING and FT._LIST receipt.
+  The first temporary-directory Redis upload returned UPLOAD_FAILED,
+  "Failed to upload code with status code 500 Internal Server Error".
+  Repository-relative upload succeeded. A verbose upload already in
+  progress also queued and became active on the same Redis service.

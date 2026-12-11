@@ -1,0 +1,68 @@
+{
+  "environment": "production",
+  "project": "OpsPulse",
+  "services": [
+    {
+      "cpu": {
+        "current": 0.0032454000000000003,
+        "limit": 0.5,
+        "unit": "vCPU",
+        "utilization_pct": 0.6
+      },
+      "id": "dd4659f1-412c-4470-ab97-4fbd999222ce",
+      "memory": {
+        "current_mb": 13.727956992,
+        "limit_mb": 511.99868928,
+        "utilization_pct": 2.7
+      },
+      "name": "opspulse-redis",
+      "network": {
+        "egress_mb": 0.0,
+        "ingress_mb": 0.0
+      },
+      "volumes": [
+        {
+          "current_mb": 0.0,
+          "limit_mb": 500.0,
+          "mount_path": "/data",
+          "name": "opspulse-redis-volume"
+        }
+      ]
+    },
+    {
+      "cpu": {
+        "current": 0.0026849,
+        "limit": 10.0,
+        "unit": "vCPU",
+        "utilization_pct": 0.0
+      },
+      "http": {
+        "2xx": 34,
+        "3xx": 0,
+        "4xx": 6,
+        "5xx": 0,
+        "error_rate": 0.0,
+        "p50_ms": 15,
+        "p90_ms": 18,
+        "p95_ms": 18,
+        "p99_ms": 18,
+        "total": 40
+      },
+      "id": "96aa5116-07bf-4eca-8d26-8dbb16e24162",
+      "memory": {
+        "current_mb": 263.937068032,
+        "limit_mb": 768.0,
+        "utilization_pct": 34.4
+      },
+      "name": "opspulse-api",
+      "network": {
+        "egress_mb": 0.0,
+        "ingress_mb": 0.0
+      }
+    }
+  ],
+  "window": {
+    "since": "2026-12-11T19:59:48.791312+00:00",
+    "until": "2026-12-11T20:14:50.822065+00:00"
+  }
+}

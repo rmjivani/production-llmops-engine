@@ -227,3 +227,16 @@ Evidence index
   evidence/cloud_redis_container_smoke.txt
   evidence/secret_exclusion.txt
   evidence/browser_cockpit_verification.txt
+
+PHASE 4 ADDENDUM
+
+OpsPulse is now deployed in Railway production. The later cloud audit
+records service state, trial usage and measured end-to-end performance.
+  https://opspulse-api-production-a7ccbdfc.up.railway.app/
+  audit/OpsPulse_Final_Cloud_Audit.txt
+
+The user later visually confirmed 254 stored observations from this local
+app in Langfuse Cloud, including the supplied multi-step trace. The three
+matching screenshots are preserved under evidence/. This adds dashboard
+verification to the local handoff. The automated Observations API test
+above remains an HTTP 403 with the runtime key's least-privilege scope.

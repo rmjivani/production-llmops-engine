@@ -1,0 +1,7 @@
+Indexing...
+railway up
+service: dd4659f1-412c-4470-ab97-4fbd999222ce
+environment: 452d440b-3cd6-4874-bd3a-46a0885ff9f1
+bytes: 1181
+Uploading...
+  Deployment: https://railway.com/project/f0692464-a472-45d5-97b1-cf9913132828/service/dd4659f1-412c-4470-ab97-4fbd999222ce?id=661328d6-1985-4b5f-9696-0ddfcda5175b

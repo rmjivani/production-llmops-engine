@@ -1,0 +1,30 @@
+User-supplied Langfuse Cloud visual verification — December 11, 2026
+
+The user reported 254 stored observations from the local OpsPulse runtime.
+The reported named counts were 62 Agent Requests, 62 Semantic Cache Lookups,
+58 Embedding Generations, 58 Redis Vector Searches, 8 LLM Generations,
+2 Cache Updates, and 2 Tool Executions. The reported items account for 252
+observations. The total also includes two observations outside that list.
+
+The user inspected a tool-loop trace with a 3.23 s Agent Request. The first
+LLM Generation took 0.91 s with $0.000212 estimated cost, followed by Tool
+Execution. The second LLM Generation took 2.32 s with $0.000278 estimated
+cost. The trace shows the parent-child hierarchy, GPT-4.1-mini, SDK metadata
+(Langfuse 5.3.0 and OpenTelemetry 1.46.1), and session/invocation metadata.
+
+Evidence checked against the exact Desktop files, byte-for-byte
+  01_langfuse_tracing_overview.png        Screenshot 2026-12-11 at 11.37.40.png
+  02_langfuse_trace_hierarchy.png          Screenshot 2026-12-11 at 11.41.54.png
+  03_langfuse_generation_metadata.png     Screenshot 2026-12-11 at 11.43.10.png
+
+The screenshots existed in evidence/ at preflight. Local macOS Vision and
+Tesseract OCR identified the displayed timing, observations, and SDK labels.
+No configured credential, email, or scoped project URL requiring masking was
+detected. The PNG metadata contained screenshot capture markers and image
+dimensions. The screenshots were retained byte-for-byte. No screenshot
+redactions were applied and the Desktop originals were left untouched.
+
+These screenshots record visual checks for the local app’s Cloud traces.
+They are separate from Railway production verification. The previous
+automated stored-observation read-back returned HTTP 403 for traces:read
+and remains a failed read-back under the write-scoped runtime key.

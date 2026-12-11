@@ -490,3 +490,15 @@ or a critical blocker requires human intervention.
 At completion, print a concise summary and the exact
 path to the final local audit report.
 ```
+
+## Phase 4 — Railway cloud deployment and production verification
+
+The follow-up request authorized trial-credit-only deployment to the linked production environment of `tender-gratitude`, with rename to `OpsPulse` when supported. It authorized exactly two services, private Redis Stack and a public HTTPS cockpit backed by the same non-root API. It explicitly reserved paid upgrades, charges beyond trial credit, external Git publication, and video recording. The local Docker application was to remain running.
+
+The user supplied three existing screenshots and a manual Langfuse review of the local app’s Cloud traces. The runtime key retained its write-scoped permissions and the earlier automated Observations API 403 was preserved. The visual evidence and its provenance are recorded in [evidence/langfuse_visual_verification.txt](evidence/langfuse_visual_verification.txt).
+
+The authenticated Railway preflight found an active $5 trial, zero starting spend, no payment method, and no paid usage subscription. The project was renamed in place. Redis was configured with authentication, a private network endpoint, a 500 MB volume at `/data`, and trial-sized resource limits. Railway rejected native EXEC healthchecks without its Liveness Checks feature flag. The Redis entrypoint now records an authenticated PING and FT._LIST readiness result without exposing another port. The initial staged Redis upload returned an HTTP 500. The repository-relative upload succeeded, and the retry already in progress rolled forward on the same service.
+
+The API retained the existing Docker and uv lockfile, with a build fix for Railway’s cache-mount validation. Railway rejected the baseline mount syntax because it lacked a cache ID. Removing the optional uv cache mounts retained a locked dependency install without a service-specific Dockerfile. Deployment reads the existing provider settings over standard input during configuration and uses Railway references for its private Redis address and password. The optional OTLP receipt logger records only response status, rejected-span count and trace IDs, allowing production delivery checks without increasing the runtime key’s permissions.
+
+The final outcomes, resource usage, and any outstanding verification are recorded in [audit/OpsPulse_Final_Cloud_Audit.txt](audit/OpsPulse_Final_Cloud_Audit.txt).

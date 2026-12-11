@@ -1,0 +1,5 @@
+{"message":"fetched snapshot sha256:4026e35b4e7695dfb9e542b85433c57d02e940294b6ea67e9430b350f27b6276 (51 kB bytes)","level":"info","timestamp":"2026-12-11T20:07:07.395896553Z"}
+{"status":"complete","timestamp":"2026-12-11T20:07:07.395943514Z","duration_ms":455,"size":51049,"message":"fetching snapshot","source":"railway.progress","level":"info"}
+{"size":177152,"duration_ms":8,"level":"info","message":"unpacking archive","timestamp":"2026-12-11T20:07:07.406467534Z","source":"railway.progress","status":"complete"}
+{"message":"dockerfile invalid: flag '--mount=type=cache,target=/root/.cache/uv' is missing an id argument at Line 9","timestamp":"2026-12-11T20:07:07.407622286Z","level":"error"}
+{"level":"error","message":"dockerfile invalid: flag '--mount=type=cache,target=/root/.cache/uv' is missing an id argument at Line 14","timestamp":"2026-12-11T20:07:07.407629998Z"}

@@ -1,0 +1,1 @@
+{"health": {"status": "ok", "redis": true, "vector_index": true, "embedding": true, "generation_configured": true, "trace_project_resolved": true}, "cockpit_http": 200, "blocked_unauthenticated_requests": 2}

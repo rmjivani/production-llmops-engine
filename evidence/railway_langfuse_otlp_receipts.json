@@ -1,0 +1,54 @@
+{
+  "expected_request_traces": 18,
+  "acknowledged_request_traces": 18,
+  "missing_trace_ids": [],
+  "actual_otlp_receipts": [
+    {
+      "http_status": 200,
+      "rejected_spans": 0,
+      "trace_ids": [
+        "d88fe89e23a3c54af815b7180556c407"
+      ],
+      "span_count": 3
+    },
+    {
+      "http_status": 200,
+      "rejected_spans": 0,
+      "trace_ids": [
+        "04bb6b085aba58885e331bfeaca3b0b8",
+        "24b20abdb5d734df081c325771fe1932",
+        "d88fe89e23a3c54af815b7180556c407"
+      ],
+      "span_count": 10
+    },
+    {
+      "http_status": 200,
+      "rejected_spans": 0,
+      "trace_ids": [
+        "167cb7b22016bb6af85143b1bf3a7b27",
+        "5e292289ead7d840aa22f859b0af5cdc",
+        "6b570ea97108e43925fadfe2755d35f2",
+        "79525a7d81eeb2498ff120ccb7ee8a0a",
+        "815e067e3622dd5f16b50e99fc72e7c7",
+        "82e860683d59847e8ffe2d16f301f755",
+        "8e4c1c9a97cbf21c4ce000408a4057be",
+        "98c2c696a1431303bfdf43b7f12658c9",
+        "a00e8d5793d43f09f9a5e6b7d3f61c0b",
+        "b4368184a1faebcd956cc17c3bc7667e",
+        "bb6d05790693c5acfff0743776916e96",
+        "cc3a51c4de1c08a1a1573f18090dd1ba",
+        "e6a8a3f89d5a27f39780bcc9dc38c862",
+        "f6f1151788f5d8fd09e6add276770f8a"
+      ],
+      "span_count": 57
+    },
+    {
+      "http_status": 200,
+      "rejected_spans": 0,
+      "trace_ids": [
+        "81bb8ba4e313bb22f7c73f3f1ad7e02b"
+      ],
+      "span_count": 4
+    }
+  ]
+}

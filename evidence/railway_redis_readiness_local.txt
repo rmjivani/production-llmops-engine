@@ -1,0 +1,2 @@
+OpsPulse Redis ready: authenticated PING and FT._LIST succeeded
+PASS: unauthenticated Redis is rejected

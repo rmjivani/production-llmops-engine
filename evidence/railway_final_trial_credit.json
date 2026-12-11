@@ -1,0 +1,10 @@
+{
+  "creditBalance": 5,
+  "currentUsage": 0.0002631092639197531,
+  "isTrialing": true,
+  "isUsageSubscriber": false,
+  "remainingUsageCreditBalance": 4.99973689073608,
+  "state": "INACTIVE",
+  "trialDaysRemaining": 30,
+  "hasDefaultPaymentMethod": false
+}

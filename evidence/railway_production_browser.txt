@@ -1,0 +1,5 @@
+Browser: Chromium 158.0.8127.109
+PASS: real cache hit, answer, metrics update, loading state, trace link, and span waterfall
+PASS: responsive single-column cockpit at 390 pixels
+PASS: browser error and loading reset, with an intentionally aborted fixture request
+PASS: inert model markup in a browser-only rendering fixture

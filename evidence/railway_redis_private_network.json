@@ -1,0 +1,21 @@
+{
+  "privateNetworks": [
+    {
+      "network": {
+        "id": "d8e8b772-08c2-4cde-9cb6-4be7a851f3cc",
+        "name": "railway",
+        "dnsName": "railway",
+        "dnsSuffix": "railway.internal",
+        "addressFamily": "IPv4 & IPv6"
+      },
+      "state": "ready",
+      "endpoint": {
+        "id": "5a64e278-3a4e-4615-ac5e-1529780439e7",
+        "shortName": "opspulse-redis",
+        "hostname": "opspulse-redis.railway.internal",
+        "syncStatus": "ACTIVE",
+        "privateIps": []
+      }
+    }
+  ]
+}

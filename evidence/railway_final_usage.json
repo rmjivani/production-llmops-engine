@@ -1,0 +1,28 @@
+{
+  "currentUsageDollars": 0.0002631092639197531,
+  "currentBillDollars": 0.0002631092639197531,
+  "estimatedBillDollars": 5.450445438172644e-06,
+  "billingPeriod": {
+    "end": "2026-12-11T23:59:59.999+00:00",
+    "start": "2026-12-11T19:44:52.848+00:00"
+  },
+  "lineItems": [
+    {
+      "currentUsageDollars": 4.9943996913580244e-05,
+      "label": "CPU"
+    },
+    {
+      "currentUsageDollars": 0.00020805857700617286,
+      "label": "Memory"
+    },
+    {
+      "currentUsageDollars": 3.41325e-06,
+      "label": "Egress"
+    },
+    {
+      "currentUsageDollars": 1.6934399999999998e-06,
+      "label": "Volume"
+    }
+  ],
+  "usageLimit": null
+}

@@ -1,0 +1,23 @@
+{
+  "cpu": {
+    "average": 0.015125160606060607,
+    "current": 0.0,
+    "limit": 10.0,
+    "max": 0.10527963333333332,
+    "unit": "vCPU",
+    "utilization_pct": 0.0
+  },
+  "environment": "production",
+  "memory": {
+    "average_mb": 285.3022666938182,
+    "current_mb": 264.110472192,
+    "limit_mb": 768.0,
+    "max_mb": 362.55279104,
+    "utilization_pct": 34.4
+  },
+  "service": "opspulse-api",
+  "window": {
+    "since": "2026-12-11T20:11:35.688043+00:00",
+    "until": "2026-12-11T20:16:36.757298+00:00"
+  }
+}

@@ -1,0 +1,142 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.80kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 205B done
+#4 DONE 0.0s
+
+#5 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#5 resolve ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.0s done
+#5 DONE 0.0s
+
+#6 [builder 1/7] FROM docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
+#6 resolve docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 3.00kB 0.0s done
+#7 DONE 0.0s
+
+#8 [builder 2/7] COPY --from=uv /uv /usr/local/bin/uv
+#8 CACHED
+
+#9 [builder 3/7] WORKDIR /srv/opspulse
+#9 CACHED
+
+#10 [builder 4/7] COPY pyproject.toml uv.lock ./
+#10 CACHED
+
+#11 [builder 5/7] RUN uv sync --locked --no-dev --no-cache
+#11 1.186 Using CPython 3.11.18 interpreter at: /usr/local/bin/python3
+#11 1.187 Creating virtual environment at: .venv
+#11 1.267 Resolved 58 packages in 36ms
+#11 2.734 Downloading openai (1.6MiB)
+#11 2.736 Downloading pydantic-core (2.0MiB)
+#11 2.749 Downloading tokenizers (3.4MiB)
+#11 2.753 Downloading hf-xet (4.0MiB)
+#11 2.754 Downloading numpy (15.2MiB)
+#11 2.763 Downloading onnxruntime (22.1MiB)
+#11 4.901  Downloaded openai
+#11 5.060  Downloaded pydantic-core
+#11 5.420  Downloaded tokenizers
+#11 5.484  Downloaded hf-xet
+#11 7.608  Downloaded numpy
+#11 9.144  Downloaded onnxruntime
+#11 9.145 Prepared 50 packages in 7.86s
+#11 20.26 Installed 50 packages in 11.10s
+#11 20.28  + annotated-doc==0.0.7
+#11 20.28  + annotated-types==0.8.0
+#11 20.28  + anyio==4.16.0
+#11 20.28  + backoff==2.2.1
+#11 20.28  + certifi==2026.11.20
+#11 20.28  + charset-normalizer==3.5.3
+#11 20.28  + click==8.5.1
+#11 20.28  + distro==1.9.0
+#11 20.28  + fastapi==0.167.0
+#11 20.28  + filelock==4.5.1
+#11 20.28  + flatbuffers==25.12.19
+#11 20.28  + fsspec==2026.9.0
+#11 20.28  + googleapis-common-protos==1.76.0
+#11 20.28  + h11==0.16.0
+#11 20.28  + hf-xet==1.8.2
+#11 20.28  + httpcore==1.0.9
+#11 20.28  + httpx==0.29.0
+#11 20.28  + huggingface-hub==1.33.0
+#11 20.28  + idna==3.22
+#11 20.28  + jiter==0.19.0
+#11 20.28  + langfuse==5.3.0
+#11 20.28  + numpy==2.4.6
+#11 20.28  + onnxruntime==1.32.0
+#11 20.28  + openai==2.54.0
+#11 20.28  + opentelemetry-api==1.46.1
+#11 20.28  + opentelemetry-exporter-http-transport==0.67b1
+#11 20.29  + opentelemetry-exporter-otlp-common==0.67b1
+#11 20.29  + opentelemetry-exporter-otlp-proto-common==1.46.1
+#11 20.30  + opentelemetry-exporter-otlp-proto-http==1.46.1
+#11 20.30  + opentelemetry-proto==1.46.1
+#11 20.30  + opentelemetry-sdk==1.46.1
+#11 20.30  + opentelemetry-semantic-conventions==0.67b1
+#11 20.30  + packaging==26.4
+#11 20.30  + protobuf==7.37.0
+#11 20.30  + pydantic==2.14.4
+#11 20.30  + pydantic-core==2.50.5
+#11 20.30  + pydantic-settings==2.16.4
+#11 20.30  + python-dotenv==1.2.4
+#11 20.30  + pyyaml==6.0.4
+#11 20.30  + redis==7.4.1
+#11 20.30  + requests==2.34.2
+#11 20.30  + sniffio==1.3.1
+#11 20.30  + starlette==1.10.0
+#11 20.30  + tokenizers==0.23.3
+#11 20.30  + tqdm==4.70.1
+#11 20.30  + typing-extensions==4.16.0
+#11 20.30  + typing-inspection==0.4.5
+#11 20.30  + urllib3==2.8.0
+#11 20.30  + uvicorn==0.56.0
+#11 20.30  + wrapt==2.5.2
+#11 DONE 23.4s
+
+#12 [builder 6/7] COPY src/cache/embedding.py src/cache/embedding.py
+#12 DONE 0.4s
+
+#13 [builder 7/7] RUN .venv/bin/python -m src.cache.embedding
+#13 2.221 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+#13 DONE 8.0s
+
+#14 [runtime 2/6] RUN groupadd --gid 10001 appuser     && useradd --uid 10001 --gid appuser --no-create-home --home-dir /tmp --shell /usr/sbin/nologin appuser
+#14 CACHED
+
+#15 [runtime 3/6] WORKDIR /srv/opspulse
+#15 CACHED
+
+#16 [runtime 4/6] COPY --from=builder /srv/opspulse/.venv ./.venv
+#16 DONE 5.2s
+
+#17 [runtime 5/6] COPY --from=builder /opt/opspulse-models /opt/opspulse-models
+#17 DONE 0.6s
+
+#18 [runtime 6/6] COPY src ./src
+#18 DONE 0.1s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 7.6s done
+#19 exporting manifest sha256:af5bd10130e63f437b948b65d49e4bfb24160dee5e29901344f47d0713d45f31 0.0s done
+#19 exporting config sha256:8ea7f9d52fc8fbee08ce09821df5f714b8ca240aa664703e52889e4916e770b8 0.0s done
+#19 exporting attestation manifest sha256:0c2cecf63b8fec3e7d03e61368150f04ff38ee2cb82ec73dd2ca3ab87edb6701 0.0s done
+#19 exporting manifest list sha256:d40a74845bf1911442104ed644abb5ef3b6d6b9bb2e50fa2c6e7e6ee111f8f63 done
+#19 naming to docker.io/library/opspulse-phase4-portable-verify:latest done
+#19 unpacking to docker.io/library/opspulse-phase4-portable-verify:latest
+#19 unpacking to docker.io/library/opspulse-phase4-portable-verify:latest 2.9s done
+#19 DONE 10.9s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/p3snrjntgzujpoyudufxvd9lg
