@@ -118,3 +118,21 @@ async def test_tool_loop_records_sdk_root_children_usage_and_sanitization():
         assert all(span["duration_ms"] > 0 for span in run["spans"])
     finally:
         await telemetry.close()
+
+
+@pytest.mark.parametrize(("status", "body", "expected"), [
+    (200, b"", 0),
+    (200, b'{"partialSuccess":{"rejectedSpans":2}}', 2),
+    (200, b'invalid-json', None),
+    (403, b'{"error":"permission denied"}', None),
+])
+def test_otlp_receipt_does_not_confuse_rejection_or_invalid_body_with_success(status, body, expected):
+    from requests import Response
+
+    from src.telemetry.delivery import rejected_spans
+
+    response = Response()
+    response.status_code = status
+    response.headers["Content-Type"] = "application/json"
+    response._content = body
+    assert rejected_spans(response) == expected

@@ -10,6 +10,7 @@ from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 
 from src.config import Settings
+from src.telemetry.delivery import ReceiptExporter
 
 
 @dataclass
@@ -90,13 +91,17 @@ class Telemetry:
         for name in ("langfuse", "opentelemetry", "httpx", "httpcore", "openai"):
             logging.getLogger(name).setLevel(logging.CRITICAL)
         if settings.langfuse_tracing_enabled and settings.langfuse_public_key and settings.langfuse_secret_key:
+            public_key = settings.langfuse_public_key.get_secret_value()
+            secret_key = settings.langfuse_secret_key.get_secret_value()
+            exporter = ReceiptExporter(settings.langfuse_url, public_key, secret_key) if settings.log_otlp_receipts else None
             self.client = Langfuse(
-                public_key=settings.langfuse_public_key.get_secret_value(),
-                secret_key=settings.langfuse_secret_key.get_secret_value(),
+                public_key=public_key,
+                secret_key=secret_key,
                 base_url=settings.langfuse_url,
                 tracer_provider=self.provider,
                 timeout=3,
                 sample_rate=1.0,
+                span_exporter=exporter,
             )
 
     async def resolve_project(self) -> None:

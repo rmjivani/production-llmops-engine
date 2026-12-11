@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     langfuse_base_url: str | None = None
     langfuse_host: str | None = None
     langfuse_tracing_enabled: bool = True
+    log_otlp_receipts: bool = False
     redis_url: SecretStr = SecretStr("redis://127.0.0.1:6379/0")
     semantic_cache_threshold: float = Field(default=0.95, ge=0.95, le=1)
     cache_namespace: str = Field(default="local", pattern=r"^[a-zA-Z0-9_-]{1,40}$")

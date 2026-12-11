@@ -2,6 +2,8 @@
 
 import asyncio
 import os
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.async_api import async_playwright, expect
 
@@ -10,14 +12,30 @@ CHROME = os.getenv("OPSPULSE_CHROMIUM_EXECUTABLE", "/Applications/Google Chrome.
 
 
 async def verify():
+    url = os.getenv("OPSPULSE_COCKPIT_URL", LOCAL_URL)
+    target = urlsplit(url)
+    if url != LOCAL_URL and (
+        target.scheme != "https" or not target.hostname or not target.hostname.endswith(".up.railway.app")
+        or target.username or target.password or target.path not in ("", "/")
+        or target.query or target.fragment or target.port not in (443, None)
+    ):
+        raise RuntimeError("Expected the loopback cockpit or a Railway-generated HTTPS origin")
+    token_file = os.getenv("OPSPULSE_COCKPIT_TOKEN_FILE")
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, executable_path=CHROME)
         try:
             print(f"Browser: Chromium {browser.version}", flush=True)
             page = await browser.new_page(viewport={"width": 1280, "height": 900})
-            await page.goto(LOCAL_URL)
+            await page.goto(url)
             await expect(page.get_by_role("heading", name="IT operations assistant")).to_be_visible()
             await expect(page.locator("#service-state")).to_have_text("Services ready")
+            if token_file:
+                if urlsplit(page.url).netloc != target.netloc:
+                    raise RuntimeError("Cockpit navigated to a different host")
+                prompt = page.get_by_label("Access token")
+                await expect(prompt).to_be_visible()
+                await prompt.fill(Path(token_file).read_text().strip())
+                await prompt.press("Tab")
             await expect(page.locator("#total")).not_to_have_text("—")
             start_total = int((await page.locator("#total").inner_text()).replace(",", ""))
             await expect(page.get_by_label("Force Cache Bypass")).not_to_be_checked()
@@ -41,7 +59,8 @@ async def verify():
             assert result["cache_status"] == "HIT" and result["similarity"] >= 0.95
             await expect(page.locator("#badge")).to_have_text("CACHE HIT")
             await expect(page.locator("#similarity")).to_have_text(f'{result["similarity"]:.5f}')
-            await expect(page.locator("#trace-link")).to_have_attribute("href", result["trace_url"])
+            if await page.locator("#trace-link").get_attribute("href") != result["trace_url"]:
+                raise RuntimeError("The cockpit did not show the exact API trace URL")
             await expect(page.locator(".assistant p")).to_have_text(result["response"])
             await expect(page.locator("#waterfall li")).to_have_count(len(result["spans"]))
             await expect(page.locator("#total")).to_have_text(f"{start_total + 1:,}")
