@@ -1,0 +1,29 @@
+[project]
+name = "opspulse"
+version = "0.1.0"
+description = "Enterprise IT operations assistant with semantic caching and tracing"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "huggingface-hub>=1,<2",
+    "langfuse>=5,<6",
+    "numpy>=2,<3",
+    "onnxruntime>=1.20,<2",
+    "openai>=2,<3",
+    "opentelemetry-sdk>=1.32,<2",
+    "pydantic-settings>=2,<3",
+    "redis>=7,<8",
+    "tokenizers>=0.21,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1", "pytest>=8,<10", "pytest-asyncio>=1,<2"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: requires real Redis Stack and/or local MiniLM model assets",
+    "live: explicit opt-in for calls to paid OpenAI or configured Langfuse Cloud",
+]

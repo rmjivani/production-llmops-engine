@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>OpsPulse | Operations cockpit</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap masthead">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>OpsPulse <span class="context">Operations cockpit</span></div>
+      <span id="service-state" class="service-state" role="status">Checking services</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="overview" aria-labelledby="overview-title">
+      <p class="eyebrow">AD331 / IT Operations</p>
+      <h1 id="overview-title">IT operations assistant</h1>
+      <div class="metrics" aria-label="Service metrics">
+        <div><span>Total queries</span><strong id="total">—</strong></div>
+        <div><span>Cache hit rate</span><strong id="hit-rate">—</strong></div>
+        <div><span>Est. latency saved</span><strong id="saved-time">—</strong></div>
+        <div><span>Est. API cost saved</span><strong id="saved-cost">—</strong></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="chat-title">
+        <div class="panel-header"><h2 id="chat-title">Assistant</h2><span>Simulated enterprise systems</span></div>
+        <div id="conversation" class="transcript" role="log" aria-live="polite">
+          <p class="placeholder" id="chat-empty">Ask about an IT policy or look up a simulated incident.</p>
+        </div>
+        <div class="composer">
+          <div class="suggestions" aria-label="Suggested queries">
+            <button type="button" data-message="Can you explain the company password reset procedure?">Password reset</button>
+            <button type="button" data-message="Could you explain the company password reset procedure?">Reset paraphrase</button>
+            <button type="button" data-message="What is the status of incident INC-1042?">Incident INC-1042</button>
+          </div>
+          <form id="chat-form">
+            <label for="question">Message</label>
+            <textarea id="question" maxlength="1200" rows="3" required placeholder="Ask OpsPulse…"></textarea>
+            <div class="form-actions">
+              <label class="checkbox"><input type="checkbox" id="bypass"> Force Cache Bypass</label>
+              <button type="submit" id="send">Send <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="access" id="access" hidden>
+              <label for="token">Access token</label>
+              <input id="token" type="password" autocomplete="off" spellcheck="false" maxlength="512">
+            </div>
+            <p id="app-error" class="error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+      <section class="panel diagnostics" aria-labelledby="execution-title">
+        <div class="panel-header"><h2 id="execution-title">Request execution</h2><span id="badge" class="badge">Awaiting request</span></div>
+        <dl>
+          <div><dt>Similarity</dt><dd id="similarity">—</dd></div>
+          <div><dt>Backend latency</dt><dd id="latency">—</dd></div>
+          <div><dt>Input / output tokens</dt><dd id="tokens">—</dd></div>
+          <div><dt>Est. generation cost</dt><dd id="cost">—</dd></div>
+          <div><dt>Tokens saved</dt><dd id="saved-tokens">—</dd></div>
+          <div><dt>Est. cost saved</dt><dd id="request-saved-cost">—</dd></div>
+        </dl>
+        <div class="waterfall-header"><h3>Execution waterfall</h3><a id="trace-link" target="_blank" rel="noopener noreferrer" hidden>Inspect trace ↗</a></div>
+        <p id="trace-id" class="trace-id" hidden></p>
+        <ol id="waterfall" class="waterfall"></ol>
+        <p id="waterfall-empty" class="placeholder">Send a message to see measured span timings.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: opspulse
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8020}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [cache, egress]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    stop_grace_period: 40s
+  redis:
+    image: redis/redis-stack-server:7.4.0-v8@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a
+    environment:
+      REDIS_ARGS: "--appendonly yes --maxmemory 256mb --maxmemory-policy noeviction"
+    volumes:
+      - redis-data:/data
+    networks: [cache]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "redis-cli", "FT._LIST"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+volumes:
+  redis-data:
+networks:
+  cache:
+    internal: true
+  egress:
