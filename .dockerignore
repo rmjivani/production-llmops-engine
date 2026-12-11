@@ -1,5 +1,7 @@
 .env
 .env.*
+**/.env
+**/.env.*
 .venv
 .git
 __pycache__
@@ -14,6 +16,5 @@ secrets
 **/*.pem
 **/*.key
 .DS_Store
-tests
 scripts
 deploy

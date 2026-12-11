@@ -1,0 +1,71 @@
+git version 2.55.0
+uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1
+Docker engine 29.10.1
+docker compose config --quiet: exit 0
+NAME               IMAGE                                                                                                       COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+opspulse-app-1     opspulse-app                                                                                                "sh -c 'exec uvicorn…"   app       2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:8020->8000/tcp
+opspulse-redis-1   redis/redis-stack-server:7.4.0-v8@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a   "/entrypoint.sh"         redis     5 minutes ago   Up 5 minutes (healthy)   6379/tcp
+{"status":"ok","redis":true,"vector_index":true,"embedding":true,"generation_configured":true,"trace_project_resolved":true}
+HTTP 200
+uid=10001(appuser) gid=10001(appuser) groups=10001(appuser)
+Python 3.11.18
+PONG
+name
+RedisCompat
+ver
+1
+path
+/opt/redis-stack/lib/rediscompat.so
+args
+
+name
+redisgears_2
+ver
+20020
+path
+/opt/redis-stack/lib/redisgears.so
+args
+v8-plugin-path
+/opt/redis-stack/lib/libredisgears_v8_plugin.so
+name
+timeseries
+ver
+11206
+path
+/opt/redis-stack/lib/redistimeseries.so
+args
+
+name
+search
+ver
+21020
+path
+/opt/redis-stack/lib/redisearch.so
+args
+MAXSEARCHRESULTS
+10000
+MAXAGGREGATERESULTS
+10000
+name
+ReJSON
+ver
+20809
+path
+/opt/redis-stack/lib/rejson.so
+args
+
+name
+bf
+ver
+20816
+path
+/opt/redis-stack/lib/redisbloom.so
+args
+
+App read-only=true privileged=false cap-drop=[ALL]
+Redis ports={"6379/tcp":null} private network attachments=1
+opspulse-app-1 27.99% 166.9MiB / 3.825GiB
+opspulse-redis-1 0.30% 10.55MiB / 3.825GiB
+Local .env mode=-rw------- bytes=403 mtime=1797013292

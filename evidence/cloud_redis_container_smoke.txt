@@ -1,0 +1,3 @@
+PASS: unauthenticated Redis request rejected
+PASS: authenticated HNSW create, schema inspection, FLOAT32 hash write, and KNN lookup
+PASS: ACL permits the app quota script and blocks keys outside the OpsPulse namespace

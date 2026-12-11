@@ -1,0 +1,221 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "method": "Sequential TTL-valid hits inside the running Compose app container via loopback HTTP",
+  "warmups": 3,
+  "sample_count": 20,
+  "threshold": 0.95,
+  "cosine_pairs": [
+    {
+      "first": "Can you explain the company password reset procedure?",
+      "second": "Could you explain the company password reset procedure?",
+      "relationship": "equivalent",
+      "similarity": 0.99787903,
+      "reaches_threshold": true
+    },
+    {
+      "first": "Can you explain the company password reset procedure?",
+      "second": "What is the company password reset procedure?",
+      "relationship": "equivalent",
+      "similarity": 0.94977641,
+      "reaches_threshold": false
+    },
+    {
+      "first": "What is the company password reset procedure?",
+      "second": "What is the company's password reset procedure?",
+      "relationship": "equivalent",
+      "similarity": 0.9893086,
+      "reaches_threshold": true
+    },
+    {
+      "first": "Explain the standard password reset policy.",
+      "second": "Describe the corporate password reset process.",
+      "relationship": "equivalent",
+      "similarity": 0.70982039,
+      "reaches_threshold": false
+    },
+    {
+      "first": "Can you explain the staging Kubernetes access procedure?",
+      "second": "Could you explain the staging Kubernetes access procedure?",
+      "relationship": "equivalent",
+      "similarity": 0.99851876,
+      "reaches_threshold": true
+    },
+    {
+      "first": "Can you explain the corporate VPN configuration procedure?",
+      "second": "Could you explain the corporate VPN configuration procedure?",
+      "relationship": "equivalent",
+      "similarity": 0.99881732,
+      "reaches_threshold": true
+    },
+    {
+      "first": "Can you explain the company password reset procedure?",
+      "second": "What is the company staging Kubernetes access procedure?",
+      "relationship": "different intent",
+      "similarity": 0.35427454,
+      "reaches_threshold": false
+    },
+    {
+      "first": "Can you explain the company password reset procedure?",
+      "second": "What is the status of incident INC-1042?",
+      "relationship": "tool dependent",
+      "similarity": 0.21361509,
+      "reaches_threshold": false
+    },
+    {
+      "first": "Can you explain the company password reset procedure?",
+      "second": "Do not explain the company password reset procedure.",
+      "relationship": "negation",
+      "similarity": 0.93557459,
+      "reaches_threshold": false
+    }
+  ],
+  "latencies_ms": {
+    "minilm_computation_ms": {
+      "median": 123.0553,
+      "p95_nearest_rank": 134.8567,
+      "min": 113.4246,
+      "max": 167.9604
+    },
+    "embedding_request_span_ms": {
+      "median": 122.2131,
+      "p95_nearest_rank": 128.3903,
+      "min": 113.0546,
+      "max": 185.4827
+    },
+    "redis_vector_search_span_ms": {
+      "median": 0.5822,
+      "p95_nearest_rank": 1.129,
+      "min": 0.4804,
+      "max": 1.6783
+    },
+    "backend_chat_execution_ms": {
+      "median": 123.6933,
+      "p95_nearest_rank": 130.4827,
+      "min": 114.022,
+      "max": 186.4962
+    },
+    "client_http_round_trip_ms": {
+      "median": 125.8769,
+      "p95_nearest_rank": 133.0563,
+      "min": 115.6535,
+      "max": 190.2985
+    }
+  },
+  "targets": {
+    "redis_p95_below_20ms": true,
+    "backend_p95_below_25ms": false
+  },
+  "samples_ms": {
+    "minilm_computation_ms": [
+      116.88642,
+      121.47804,
+      124.89183,
+      134.85667,
+      127.81667,
+      121.82871,
+      120.54854,
+      129.28554,
+      125.64725,
+      125.54704,
+      124.98429,
+      121.15175,
+      126.19033,
+      124.28192,
+      167.96042,
+      115.42896,
+      113.42458,
+      113.52308,
+      113.77675,
+      120.3515
+    ],
+    "embedding_request_span_ms": [
+      113.81996,
+      118.14396,
+      119.63733,
+      125.38792,
+      128.39029,
+      122.61567,
+      122.59983,
+      121.69233,
+      122.45442,
+      123.45846,
+      125.0415,
+      122.93883,
+      185.48271,
+      121.97187,
+      122.66542,
+      118.17896,
+      113.75421,
+      113.05463,
+      113.15617,
+      113.98367
+    ],
+    "redis_vector_search_span_ms": [
+      0.62767,
+      0.5755,
+      0.81862,
+      0.934,
+      1.129,
+      0.63875,
+      0.56488,
+      0.63179,
+      0.65921,
+      1.67829,
+      0.58425,
+      0.52733,
+      0.48042,
+      0.61813,
+      0.58012,
+      0.56188,
+      0.53896,
+      0.5215,
+      0.48842,
+      0.53025
+    ],
+    "backend_chat_execution_ms": [
+      115.58163,
+      119.19796,
+      121.18867,
+      127.14667,
+      130.48271,
+      123.82971,
+      123.72017,
+      122.8235,
+      123.66646,
+      126.33704,
+      126.65708,
+      123.97692,
+      186.49621,
+      123.939,
+      123.78125,
+      119.27975,
+      114.77479,
+      114.02196,
+      114.08854,
+      114.995
+    ],
+    "client_http_round_trip_ms": [
+      117.89937,
+      121.13167,
+      124.92117,
+      130.39487,
+      133.05629,
+      126.45371,
+      125.92425,
+      125.07929,
+      126.34662,
+      128.95787,
+      130.55137,
+      125.8295,
+      190.29846,
+      129.02046,
+      126.00075,
+      121.44842,
+      116.47604,
+      115.89642,
+      115.65346,
+      116.71929
+    ]
+  }
+}

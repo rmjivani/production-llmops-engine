@@ -1,0 +1,13 @@
+services:
+  qa:
+    build:
+      context: .
+      target: qa
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      OPSPULSE_TEST_REDIS_URL: redis://redis:6379/0
+    networks: [cache]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

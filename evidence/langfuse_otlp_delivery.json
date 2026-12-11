@@ -1,0 +1,18 @@
+{
+  "trace_id": "6323179a0e55c7302a4af14340fce491",
+  "trace_url": "https://us.cloud.langfuse.com/project/[redacted]/traces/6323179a0e55c7302a4af14340fce491",
+  "observation_names": [
+    "Agent Request",
+    "Semantic Cache Lookup",
+    "Embedding Generation",
+    "Redis Vector Search"
+  ],
+  "cache_status": "HIT",
+  "similarity": 0.99152779579163,
+  "otlp_responses": [
+    {
+      "http_status": 200,
+      "rejected_spans": 0
+    }
+  ]
+}

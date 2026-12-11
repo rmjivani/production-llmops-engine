@@ -1,0 +1,7 @@
+Environment: existing OpsPulse Compose app container, aarch64.
+Method: warm each pinned ONNX export, measure 12 sequential MiniLM encodes across three policy questions, and compute cosine similarities using real normalized embeddings.
+Demo pair: “Can you explain the company password reset procedure?” / “Could you explain the company password reset procedure?”
+Unrelated pair: the first demo question / “What is the company staging Kubernetes access procedure?”
+Runtime architecture: aarch64
+FP32 warm median ms 113.6214 demo similarity 0.99787903 unrelated 0.35427454
+ARM64 INT8 warm median ms 13.2742 demo similarity 0.9915278 unrelated 0.36534739

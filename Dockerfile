@@ -10,6 +10,13 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 COPY src/cache/embedding.py src/cache/embedding.py
 RUN .venv/bin/python -m src.cache.embedding
 
+FROM builder AS qa
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+COPY src ./src
+COPY tests ./tests
+ENV HF_HUB_OFFLINE=1
+CMD [".venv/bin/python", "-m", "pytest", "-vv", "-m", "integration"]
+
 FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS runtime
 RUN groupadd --gid 10001 appuser \
     && useradd --uid 10001 --gid appuser --no-create-home --home-dir /tmp --shell /usr/sbin/nologin appuser
