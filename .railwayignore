@@ -1,0 +1,15 @@
+.env
+.env.*
+**/.env
+**/.env.*
+.venv/
+.opspulse/
+.git/
+.aws/
+.agents/
+.codex/
+secrets/
+evidence/
+audit/
+*.pem
+*.key
