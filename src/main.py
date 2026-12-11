@@ -12,9 +12,11 @@ from fastapi.staticfiles import StaticFiles
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, PermissionDeniedError
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError, field_validator
 from redis.asyncio import Redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 
-from src.agent.backend import AgentError, Backend, namespace
+from src.agent.backend import AgentError, Backend, GenerationBudgetExceeded, GenerationBudgetUnavailable, namespace
 from src.cache.embedding import MiniLM
 from src.cache.semantic_cache import SemanticCache
 from src.config import Settings
@@ -111,7 +113,7 @@ def create_app(settings: Settings | None = None, embedder_factory=MiniLM) -> Fas
             config = settings or Settings()
             redis = Redis.from_url(
                 config.redis_url.get_secret_value(), socket_connect_timeout=0.35, socket_timeout=0.35,
-                retry_on_timeout=False, protocol=2,
+                retry=Retry(NoBackoff(), 0), protocol=2,
             )
         except (ValidationError, ValueError):
             raise RuntimeError("Invalid application configuration") from None
@@ -170,7 +172,10 @@ def create_app(settings: Settings | None = None, embedder_factory=MiniLM) -> Fas
         index_ok = False
         try:
             redis_ok = bool(await backend.cache.redis.ping())
-            await backend.cache.ensure_index()
+            if backend.cache.ready:
+                await backend.cache.verify_index()
+            else:
+                await backend.cache.ensure_index()
             index_ok = True
         except RedisError:
             pass
@@ -180,7 +185,7 @@ def create_app(settings: Settings | None = None, embedder_factory=MiniLM) -> Fas
             "redis": redis_ok, "vector_index": index_ok,
             "embedding": backend.embedder is not None,
             "generation_configured": backend.openai is not None,
-            "trace_project_resolved": backend.telemetry.trace_url_template is not None,
+            "trace_project_resolved": backend.telemetry.project_resolved,
         }
         return JSONResponse(payload, status_code=200 if ready else 503)
 
@@ -194,15 +199,27 @@ def create_app(settings: Settings | None = None, embedder_factory=MiniLM) -> Fas
         authorize(request)
         try:
             payload = await read_chat(request)
-            if app.state.slots.locked() or not app.state.limit.allow():
+            if app.state.slots.locked():
                 raise HTTPException(429, "Request limit reached", headers={"Retry-After": "10"})
             async with app.state.slots:
+                settings = app.state.settings
+                backend = app.state.backend
+                if settings.public_mode:
+                    allowed = await backend.budget.allow("chat", settings.chat_requests_per_minute, 60)
+                else:
+                    allowed = app.state.limit.allow()
+                if not allowed:
+                    raise HTTPException(429, "Request limit reached", headers={"Retry-After": "60"})
                 async with asyncio.timeout(app.state.settings.request_timeout_seconds):
-                    result = await app.state.backend.chat(**payload.model_dump())
+                    result = await backend.chat(**payload.model_dump())
         except (TimeoutError, APITimeoutError):
             raise HTTPException(504, "The request timed out") from None
         except (AuthenticationError, PermissionDeniedError):
             raise HTTPException(503, "Generation provider authentication failed") from None
+        except GenerationBudgetExceeded:
+            raise HTTPException(429, "Generation budget reached", headers={"Retry-After": "3600"}) from None
+        except (GenerationBudgetUnavailable, RedisError):
+            raise HTTPException(503, "Request budget is unavailable") from None
         except (APIStatusError, APIConnectionError, AgentError):
             raise HTTPException(502, "The generation service could not complete this request") from None
         except HTTPException:

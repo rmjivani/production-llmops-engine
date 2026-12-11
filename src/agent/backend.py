@@ -7,6 +7,7 @@ from time import perf_counter
 from openai import AsyncOpenAI
 from redis.exceptions import RedisError
 
+from src.agent.budget import Budget
 from src.agent.policy import POLICY_VERSION, SYSTEM_PROMPT, cache_intent, redact
 from src.agent.tools import TOOLS, TOOL_FIELDS, run_tool
 from src.cache.embedding import MODEL_ID, MODEL_REVISION
@@ -19,6 +20,14 @@ MAX_TOOL_ROUNDS = 2
 
 class AgentError(Exception):
     """Bounded, non-sensitive agent failure."""
+
+
+class GenerationBudgetExceeded(AgentError):
+    """The shared public provider-call quota has been used."""
+
+
+class GenerationBudgetUnavailable(AgentError):
+    """Public execution cannot verify the provider-call quota."""
 
 
 @dataclass(frozen=True)
@@ -56,7 +65,7 @@ class Generation:
 
 def namespace(settings: Settings) -> str:
     identity = json.dumps((
-        "schema-1", POLICY_VERSION, SYSTEM_PROMPT, settings.openai_model, settings.rates,
+        "schema-1", POLICY_VERSION, SYSTEM_PROMPT, settings.generation_model, settings.rates,
         settings.max_completion_tokens, MODEL_ID, MODEL_REVISION,
     ))
     return f"{settings.cache_namespace}:{hashlib.sha256(identity.encode()).hexdigest()[:24]}"
@@ -68,6 +77,7 @@ class Backend:
         self.cache = cache
         self.telemetry = telemetry
         self.embedder = embedder
+        self.budget = Budget(cache.redis, settings.cache_namespace)
         self.openai = (
             AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value(), timeout=10, max_retries=0)
             if settings.openai_api_key else None
@@ -90,10 +100,17 @@ class Backend:
             options = {}
             if tools_allowed and iteration < MAX_TOOL_ROUNDS:
                 options = {"tools": TOOLS, "parallel_tool_calls": False}
-            with trace.span("LLM Generation", "generation", model=self.settings.openai_model,
+            if self.settings.public_mode:
+                try:
+                    allowed = await self.budget.allow("llm", self.settings.max_llm_calls_per_day, 86_400)
+                except RedisError:
+                    raise GenerationBudgetUnavailable from None
+                if not allowed:
+                    raise GenerationBudgetExceeded
+            with trace.span("LLM Generation", "generation", model=self.settings.generation_model,
                             metadata={"invocation": iteration + 1}) as observation:
                 result = await self.openai.chat.completions.create(
-                    model=self.settings.openai_model, messages=messages,
+                    model=self.settings.generation_model, messages=messages,
                     max_completion_tokens=self.settings.max_completion_tokens, **options,
                 )
                 if result.usage is None or not result.choices:
@@ -147,7 +164,10 @@ class Backend:
         candidate = SearchResult()
         vector = None
 
-        with trace.span("Agent Request", "agent", input={"intent": intent or "unclassified"} ) as root:
+        safe_input = {"intent": intent or "unclassified"}
+        if intent:
+            safe_input["policy_question"] = " ".join(message.lower().split())
+        with trace.span("Agent Request", "agent", input=safe_input) as root:
             with self.telemetry.attributes(session_id):
                 if force_refresh or not intent:
                     status, reason = "BYPASS", "force_refresh" if force_refresh else "ineligible"
@@ -184,6 +204,7 @@ class Backend:
                         generated.estimated_cost_usd, generated.tool_calls,
                     )
                     if (status == "MISS" and vector is not None and generated.complete
+                            and model == self.settings.generation_model
                             and not tool_calls and "[redacted]" not in response):
                         with trace.span("Cache Update") as update:
                             try:

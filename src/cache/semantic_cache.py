@@ -15,6 +15,10 @@ HNSW_M = 16
 HNSW_EF_CONSTRUCTION = 200
 
 
+def _index_fields(items: list) -> dict:
+    return dict(zip(items[::2], items[1::2], strict=True))
+
+
 def similarity_from_distance(distance: float) -> float:
     if not math.isfinite(distance) or not -1e-6 <= distance <= 2 + 1e-6:
         raise ValueError("Invalid cosine distance")
@@ -67,7 +71,39 @@ class SemanticCache:
             except ResponseError as exc:
                 if str(exc).lower() != "index already exists":
                     raise
+            await self.verify_index()
             self.ready = True
+
+    async def verify_index(self) -> None:
+        try:
+            info = _index_fields(await self.redis.execute_command("FT.INFO", self.index))
+            definition = _index_fields(info[b"index_definition"])
+            attributes = {
+                fields[b"attribute"]: fields
+                for fields in map(_index_fields, info[b"attributes"])
+            }
+            vector = {key.lower(): value for key, value in attributes[b"vector"].items()}
+            expected = {
+                b"identifier": b"vector", b"type": b"VECTOR", b"algorithm": b"HNSW",
+                b"data_type": b"FLOAT32", b"dim": DIMENSION, b"distance_metric": b"COSINE",
+                b"m": HNSW_M, b"ef_construction": HNSW_EF_CONSTRUCTION,
+            }
+            valid = (
+                definition[b"key_type"] == b"HASH"
+                and definition[b"prefixes"] == [self.prefix.encode()]
+                and not info[b"index_options"]
+                and attributes[b"intent"][b"type"] == b"TAG"
+                and attributes[b"intent"][b"identifier"] == b"intent"
+                and all(vector.get(field) == value for field, value in expected.items())
+            )
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        except ResponseError:
+            self.ready = False
+            raise
+        if not valid:
+            self.ready = False
+            raise ResponseError("Incompatible semantic cache index schema")
 
     async def search(self, intent: str, vector: bytes) -> SearchResult:
         await self.ensure_index()

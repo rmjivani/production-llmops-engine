@@ -86,31 +86,33 @@ class Telemetry:
         self.provider = TracerProvider()
         self.local = self.provider.get_tracer("opspulse")
         self.client = None
-        self.trace_url_template: str | None = None
+        self.project_resolved = False
+        for name in ("langfuse", "opentelemetry", "httpx", "httpcore", "openai"):
+            logging.getLogger(name).setLevel(logging.CRITICAL)
         if settings.langfuse_tracing_enabled and settings.langfuse_public_key and settings.langfuse_secret_key:
-            for name in ("langfuse", "opentelemetry", "httpx", "httpcore"):
-                logging.getLogger(name).setLevel(logging.CRITICAL)
             self.client = Langfuse(
                 public_key=settings.langfuse_public_key.get_secret_value(),
                 secret_key=settings.langfuse_secret_key.get_secret_value(),
                 base_url=settings.langfuse_url,
                 tracer_provider=self.provider,
                 timeout=3,
+                sample_rate=1.0,
             )
 
     async def resolve_project(self) -> None:
         if self.client is None:
             return
         try:
-            probe_id = "0" * 32
-            url = await asyncio.to_thread(self.client.get_trace_url, trace_id=probe_id)
-            if url and url.endswith(f"/trace/{probe_id}"):
-                self.trace_url_template = url.removesuffix(probe_id)
+            # Prime the SDK's project-ID cache so chat requests never resolve it over HTTP.
+            url = await asyncio.to_thread(self.client.get_trace_url, trace_id="0" * 32)
+            self.project_resolved = bool(url)
         except Exception:
             logging.getLogger("opspulse").warning("Langfuse project lookup unavailable")
 
     def trace_url(self, trace_id: str | None) -> str | None:
-        return f"{self.trace_url_template}{trace_id}" if self.trace_url_template and trace_id else None
+        if self.project_resolved and trace_id:
+            return self.client.get_trace_url(trace_id=trace_id)
+        return None
 
     def attributes(self, session_id: str):
         # Pseudonymous and stable for a caller session. Nothing is forwarded as HTTP baggage.

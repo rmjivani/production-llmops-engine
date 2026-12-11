@@ -4,6 +4,7 @@ from pydantic import Field, HttpUrl, SecretStr, TypeAdapter, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_MODEL = "gpt-4.1-mini"
+DEFAULT_MODEL_SNAPSHOT = "gpt-4.1-mini-2025-04-14"
 DEFAULT_PRICING = (0.40, 0.10, 1.60)
 
 
@@ -31,6 +32,7 @@ class Settings(BaseSettings):
     public_mode: bool = False
     app_access_token: SecretStr | None = None
     chat_requests_per_minute: int = Field(default=30, ge=1, le=600)
+    max_llm_calls_per_day: int = Field(default=120, ge=1, le=10_000)
     max_concurrent_chats: int = Field(default=4, ge=1, le=20)
     request_timeout_seconds: float = Field(default=25, ge=1, le=60)
     max_completion_tokens: int = Field(default=400, ge=64, le=1024)
@@ -51,7 +53,7 @@ class Settings(BaseSettings):
         rates = self.configured_rates
         present = sum(rate is not None for rate in rates)
         if present not in (0, 3) or (not present and self.openai_model not in (
-            DEFAULT_MODEL, "gpt-4.1-mini-2025-04-14"
+            DEFAULT_MODEL, DEFAULT_MODEL_SNAPSHOT
         )):
             raise ValueError("Set all three pricing rates for the selected model")
         if present and rates[1] > rates[0]:
@@ -69,6 +71,10 @@ class Settings(BaseSettings):
     @property
     def rates(self) -> tuple[float, float, float]:
         return DEFAULT_PRICING if self.configured_rates[0] is None else self.configured_rates
+
+    @property
+    def generation_model(self) -> str:
+        return DEFAULT_MODEL_SNAPSHOT if self.openai_model == DEFAULT_MODEL else self.openai_model
 
     @property
     def langfuse_url(self) -> str:
