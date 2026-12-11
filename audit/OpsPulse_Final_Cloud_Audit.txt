@@ -1,0 +1,241 @@
+OpsPulse — Final Cloud Audit
+AD331 · Phase 4 · December 11, 2026 · America/Los_Angeles
+
+PUBLIC SERVICE AND SCOPE
+
+Repository    /Users/rizwan/Documents/AD331/production-llmops-engine
+Production    https://opspulse-api-production-a7ccbdfc.up.railway.app/
+Health        https://opspulse-api-production-a7ccbdfc.up.railway.app/health
+Local         http://127.0.0.1:8020/
+Railway       OpsPulse (renamed from tender-gratitude) · production
+Region        Amsterdam (ams)
+Status        Production API and private Redis are both running.
+Recording     PENDING
+
+The HTTPS cockpit and health endpoint both returned HTTP 200. The health
+response reported ready Redis, vector indexing and MiniLM, plus configured
+generation and the resolved Langfuse project. Unauthenticated attempts on
+chat and metrics returned HTTP 401. Chromium passed the live cache hit,
+measurements, trace link, responsive layout, error-state and inert-text
+checks. Both local Docker services remained running and healthy, and the
+local health endpoint returned HTTP 200.
+
+SERVICE CONFIGURATION AND VERIFICATION
+
+  opspulse-api    SUCCESS, 1 running replica
+                  Deployment 3ce5e2b0-0db2-439b-917f-3d0b4d957d35
+                  Configured 1 vCPU and 750 MB RAM
+                  UID 10001 appuser configured in the Dockerfile
+                  Container port 8000, Railway HTTPS edge, readiness /health
+
+  opspulse-redis  SUCCESS, 1 running replica
+                  Deployment 661328d6-1985-4b5f-9696-0ddfcda5175b
+                  Configured 0.5 vCPU and 500 MB RAM
+                  Redis Stack 7.4.0-v8, RediSearch 2.10.20
+                  Authenticated opspulse-redis.railway.internal:6379
+                  500 MB persistent /data volume, AOF, maxmemory 256 MiB
+
+Railway reported no public domain or TCP proxy on Redis. Its production logs
+confirmed password-authenticated PING and FT._LIST. The API startup
+health check verified the actual vector index. The live semantic hit and
+measured Redis Vector Search spans exercised the real HNSW index with
+384-dimensional FLOAT32 vectors, COSINE distance and the 0.95 threshold.
+
+The API upload contained only the 22 files listed in
+evidence/railway_api_upload_manifest.txt. Docker and uv base images were
+pinned, dependencies were locked, and no local .env, Git history, virtual
+environment, token file, or screenshot was uploaded. The existing local
+.env retained mode 0600, its original size and modification time. The
+production bearer token is in the ignored .opspulse/railway-access-token
+file with mode 0600. Git history and the representative local image were
+scanned for configured credential values.
+
+Public chat and metrics require bearer authorization. The production
+namespace has Redis-backed controls for 25 chat requests per minute and
+eight provider invocations per 24-hour window, up to two concurrent
+requests, plus the existing body, timeout and completion limits. Redis
+credentials travel via Railway service-variable references on the private
+network. The provider settings were sent over standard input. The
+Langfuse runtime key retained its ingestion scope.
+
+PRODUCTION RUN AND BENCHMARKS
+
+Scenario                   Backend      HTTPS RTT      Input / output
+Cold policy MISS           4584.28 ms   4931.49 ms      354 / 112
+Semantic paraphrase HIT      42.29 ms    257.45 ms        0 / 0
+Force-refresh BYPASS       2443.75 ms   2660.17 ms      354 / 114
+Simulated incident BYPASS  1925.56 ms   2139.07 ms      993 / 58
+
+The hit’s similarity was 0.99787902832031. It avoided an estimated 466
+tokens and USD $0.0003208. The incident executed one simulated tool and
+two LLM generations. The four actual provider invocations used the
+gpt-4.1-mini-2025-04-14 snapshot and had a combined estimated cost of
+USD $0.0011348. This is API consumption, separate from Railway usage.
+
+  Seed   Can you explain the company password reset procedure?
+  Match  Could you explain the company password reset procedure?
+  Tool   Use the incident_status tool to check incident INC-1042.
+
+Production timings, in milliseconds. p95 is nearest-rank. The warm
+measurements reuse a memoized embedding and still execute Redis KNN.
+
+  Measurement                      Samples     Median     p95
+  Warm backend request                   10      2.107      6.101
+  Warm Redis vector lookup               10      1.089      4.991
+  Warm external HTTPS round trip         10    215.012    312.790
+  First-seen embedding span               4     39.435     46.200
+  First-seen backend request              4     43.657     49.280
+  First-seen external HTTPS round trip    4    268.465    321.514
+
+Warm Redis lookup met the 20 ms target and the warmed backend met the
+25 ms target in this sample. First-seen requests and the external HTTPS
+path took longer. The benchmark inspected 18 successful requests with
+15 hits. The later browser check used an additional actual cache hit.
+
+LANGFUSE VERIFICATION
+
+Production automated delivery passed. OTLP receipts matched all 18
+benchmark request trace IDs with HTTP 200 and zero rejected spans. The
+API response links matched the configured regional Langfuse origin and
+the real trace IDs. The authenticated browser showed the exact link.
+Saved evidence masks the project path segment because it matches a
+configured identifier.
+
+The user separately verified 254 stored observations on the local app's
+Langfuse Cloud project. The supplied images document the stored overview
+and a 3.23 s tool trace with LLM calls of 0.91 s and 2.32 s, one tool
+execution, visible parent-child hierarchy, GPT-4.1-mini, SDK versions
+5.3.0 and 1.46.1, and session/invocation metadata. The reported named
+categories add to 252 of the 254 overview observations.
+
+  evidence/01_langfuse_tracing_overview.png
+  evidence/02_langfuse_trace_hierarchy.png
+  evidence/03_langfuse_generation_metadata.png
+
+All three screenshots matched the specified Desktop files byte-for-byte.
+OCR and PNG metadata inspection found no credential values requiring
+redaction. The images and Desktop originals were preserved. The earlier
+automated stored-observation API test still has its HTTP 403 result for
+missing traces:read. The Phase 4 use of real ingestion acknowledgements
+does not establish stored production dashboard read-back.
+
+TRIAL USAGE AND LIMITATIONS
+
+Railway authenticated billing read-back at the end of verification reported
+USD $0.0002631093 in current usage and USD $4.9997368907 in remaining
+trial credit. The account reported 30 trial days remaining, no payment
+method and no paid usage subscription. The figure is a snapshot. CPU,
+memory, egress and storage usage continue to accrue against the credit.
+No plan was upgraded and no payment method was added.
+
+The measured current memory samples were about 264 MB for the API and
+13.7 MB for Redis. Current CPU samples were about 0.0027 vCPU for the API
+and 0.0032 vCPU for Redis. The control plane and active deployment
+manifest report the API's configured 1 vCPU override. Railway's service
+metrics and RailQL gauge both reported
+a 10-core limit for that replica. Runtime enforcement of the configured
+CPU cap could not be verified. The API's peak in the sampled interval
+was 0.105 vCPU. The estimated consumption remains workload-dependent,
+particularly if the services stay provisioned between demos. Trial
+expiration or credit exhaustion can interrupt availability. The service
+and volume were left in place. The trial volume does not provide a
+long-term durability commitment.
+
+TESTS, REMEDIATION AND GIT
+
+  Phase 4 deterministic pytest                    43 passed
+  Phase 4 Redis Stack and MiniLM integration        7 passed
+  Production live HTTPS checks and benchmark       PASS
+  Production Chromium                              4 checks passed
+  Prior automated stored Langfuse read-back         HTTP 403, still failed
+
+Railway’s command healthcheck required a gated feature flag. The
+container now logs successful authenticated Redis readiness itself.
+The initial Redis upload returned HTTP 500, and a repository-relative
+retry succeeded. A verbose retry already in progress became the active
+deployment on the same Redis service. The initial API build rejected
+uv cache mounts that lacked Railway cache IDs. Removing the optional
+mounts retained the locked dependencies and passed both a local build
+and the Railway build. The production exporter adds safe delivery receipts
+without changing the scope of the Langfuse key.
+
+  bd77dfb21a5a7343e8b662f322dd2c478edafdd8  Final local handoff
+  b5735daf2b0f0484963cd6879a2daf99a4179ea2  Railway readiness and telemetry
+  725ccbfa4e81d9a480f5fe05a0ab119048d6b99c  Portable Dockerfile used in production
+  bc84d01b29564c671baa299fc5a60a8956bfb1ed  Production evidence and documentation
+
+The original AI baseline and audit-remediation commits are retained. The
+final handoff commit can be identified with git log -1. There is no
+configured Git remote and no GitHub publication was performed.
+
+RUBRIC AUDIT
+
+  Semantic caching (20)               PASS
+    Actual production HNSW similarity, cold MISS, semantic HIT, force
+    refresh and production measurements. Local regression verifies TTL,
+    dissimilarity, concurrency, schema verification and safeguards.
+
+  Distributed tracing (20)            PASS for instrumentation and delivery
+    Real production OTLP acknowledgement, exact browser links, production
+    tool hierarchy and user visual local Cloud evidence. Stored production
+    dashboard read-back remains pending, and the earlier API read failed.
+
+  Containerization and cloud (20)     PASS
+    Both deployments are active and production health and HTTPS passed.
+    The API has a non-root image, protected requests, and authenticated
+    access to private, volume-backed Redis with no public exposure.
+
+  AI prompt audit (15)                PASS
+    Baseline and five original findings remain available. Phase 4 changes
+    and genuine deployment errors are documented with evidence.
+
+  QA and system health (10)           PASS
+    50 automated deterministic/integration cases passed, plus the live
+    HTTPS checks and Chromium workflow. The independent trace read-back
+    failure is retained under Distributed tracing.
+
+  UI and video demonstration (15)     PARTIAL
+    Production cockpit verified. Video is PENDING at the user’s request.
+
+MANUAL CAPTURES AND HANDOFF
+
+The three provided screenshots are already in evidence/. Production
+screenshots still required for the recording package are
+  04_railway_production_services.png
+  05_railway_private_redis_network.png
+  06_production_https_health.png
+  07_production_cache_miss.png and 08_production_semantic_hit.png
+  09_production_force_bypass.png and 10_production_tool_execution.png
+  11_production_langfuse_trace.png
+  12_railway_trial_usage.png
+
+Use an existing Langfuse project member sign-in for the production trace
+capture. Keep the runtime ingestion key unchanged. Review the repository
+and its screenshot evidence before authorizing a GitHub remote, and
+confirm the intended repository visibility with the project owner.
+Recording commands, exact source lines, and verified queries are in
+audit/OpsPulse_Recording_Reference.md. No video was recorded.
+
+EVIDENCE
+
+  evidence/railway_trial_preflight.txt
+  evidence/railway_production_services.json
+  evidence/railway_final_https_health.json
+  evidence/railway_service_resource_limits.json
+  evidence/railway_api_active_manifest_summary.json
+  evidence/railway_api_resource_metrics_check.json
+  evidence/railway_api_cpu_limit_gauge.json
+  evidence/railway_final_resource_metrics.json
+  evidence/railway_final_usage.json
+  evidence/railway_final_trial_credit.json
+  evidence/railway_redis_runtime.ndjson
+  evidence/railway_api_build.ndjson
+  evidence/railway_api_failed_build.ndjson
+  evidence/railway_production_verification.ndjson
+  evidence/railway_production_browser.txt
+  evidence/railway_langfuse_otlp_receipts.json
+  evidence/railway_production_span_verification.json
+  evidence/langfuse_visual_verification.txt
+  evidence/pytest_phase4_regression.txt
+  evidence/pytest_phase4_redis_integration.txt
+  evidence/phase4_secret_exclusion.txt
