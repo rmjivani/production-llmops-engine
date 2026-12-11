@@ -44,7 +44,7 @@ services:
     networks: [cache]
     security_opt: [no-new-privileges:true]
     healthcheck:
-      test: ["CMD", "redis-cli", "FT._LIST"]
+      test: ["CMD", "redis-cli", "-e", "FT._LIST"]
       interval: 5s
       timeout: 3s
       retries: 6

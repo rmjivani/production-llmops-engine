@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+from collections import OrderedDict
 from dataclasses import asdict, dataclass
 from time import perf_counter
 
@@ -10,12 +11,13 @@ from redis.exceptions import RedisError
 from src.agent.budget import Budget
 from src.agent.policy import POLICY_VERSION, SYSTEM_PROMPT, cache_intent, redact
 from src.agent.tools import TOOLS, TOOL_FIELDS, run_tool
-from src.cache.embedding import MODEL_ID, MODEL_REVISION
+from src.cache.embedding import MODEL_FILE, MODEL_ID, MODEL_REVISION
 from src.cache.semantic_cache import CacheEntry, SearchResult, SemanticCache
 from src.config import Settings
 from src.telemetry.tracing import RequestTrace, Telemetry
 
 MAX_TOOL_ROUNDS = 2
+EMBEDDING_MEMO_SIZE = 256
 
 
 class AgentError(Exception):
@@ -66,7 +68,7 @@ class Generation:
 def namespace(settings: Settings) -> str:
     identity = json.dumps((
         "schema-1", POLICY_VERSION, SYSTEM_PROMPT, settings.generation_model, settings.rates,
-        settings.max_completion_tokens, MODEL_ID, MODEL_REVISION,
+        settings.max_completion_tokens, MODEL_ID, MODEL_REVISION, MODEL_FILE,
     ))
     return f"{settings.cache_namespace}:{hashlib.sha256(identity.encode()).hexdigest()[:24]}"
 
@@ -77,6 +79,7 @@ class Backend:
         self.cache = cache
         self.telemetry = telemetry
         self.embedder = embedder
+        self.embedding_vectors: OrderedDict[str, bytes] = OrderedDict()
         self.budget = Budget(cache.redis, settings.cache_namespace)
         self.openai = (
             AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value(), timeout=10, max_retries=0)
@@ -137,8 +140,11 @@ class Backend:
             if not answer.tool_calls:
                 if not answer.content:
                     raise AgentError("Provider returned no answer")
+                response = redact(answer.content, self.secrets)
+                if tool_count:
+                    response = f"Simulated enterprise system\n\n{response}"
                 return Generation(
-                    redact(answer.content, self.secrets), result.model, total, cost,
+                    response, result.model, total, cost,
                     tool_count, choice.finish_reason == "stop",
                 )
             if not options or len(answer.tool_calls) != 1 or answer.tool_calls[0].type != "function":
@@ -163,6 +169,7 @@ class Backend:
         reason = None
         candidate = SearchResult()
         vector = None
+        embedding_memoized = None
 
         safe_input = {"intent": intent or "unclassified"}
         if intent:
@@ -176,8 +183,16 @@ class Backend:
                 with trace.span("Semantic Cache Lookup") as lookup:
                     if status != "BYPASS":
                         try:
-                            with trace.span("Embedding Generation", "embedding", model=MODEL_ID):
-                                vector = await asyncio.to_thread(self.embedder.encode, message)
+                            with trace.span("Embedding Generation", "embedding", model=MODEL_ID) as embedding:
+                                vector = self.embedding_vectors.get(message)
+                                embedding_memoized = vector is not None
+                                if vector is None:
+                                    vector = await asyncio.to_thread(self.embedder.encode, message)
+                                    self.embedding_vectors[message] = vector
+                                self.embedding_vectors.move_to_end(message)
+                                if len(self.embedding_vectors) > EMBEDDING_MEMO_SIZE:
+                                    self.embedding_vectors.popitem(last=False)
+                                embedding.update(metadata={"memoized": embedding_memoized})
                             with trace.span("Redis Vector Search"):
                                 candidate = await self.cache.search(intent, vector)
                         except (RedisError, ValueError, RuntimeError, KeyError, TypeError):
@@ -228,6 +243,7 @@ class Backend:
             "cache_status": status,
             "bypass_reason": reason,
             "similarity": candidate.similarity,
+            "embedding_memoized": embedding_memoized,
             "latency_ms": latency,
             "model": model,
             **asdict(usage),

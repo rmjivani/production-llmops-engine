@@ -25,7 +25,7 @@ from src.telemetry.tracing import Telemetry
 STATIC = Path(__file__).with_name("static")
 BODY_LIMIT = 8192
 BODY_TIMEOUT = 5
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 class ChatInput(BaseModel):
