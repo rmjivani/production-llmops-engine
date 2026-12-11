@@ -1,0 +1,229 @@
+OpsPulse — Final Local Audit
+AD331 · December 11, 2026 · America/Los_Angeles
+
+LOCAL HANDOFF
+
+Repository  /Users/rizwan/Documents/AD331/production-llmops-engine
+Application http://127.0.0.1:8020/
+Branch      master
+Status      Local app and Redis Stack are running and healthy.
+Scope       Cloud deployment and video recording are PENDING.
+
+Local verification used the isolated cache namespace local-verified.
+At handoff, /health and /metrics both returned HTTP 200. The app reported
+Redis, the RediSearch index and MiniLM ready and resolved the configured
+Langfuse project. The cockpit counters recorded 33 successful queries,
+30 hits, 1 miss and 2 bypasses. These totals include verification traffic.
+
+Git milestones
+
+  ebc00e6273150bff3c83e891d47b1245bce2fe2b  Preserved initial AI implementation
+  03d2bbb0ab2ba3e7c38911a004ac13c2052db16a  Trace, vector schema and budget fixes
+  23837d2efcf53260a2aab7a648adca1ea27d62b7  MiniLM tuning and simulation label
+  8128e3641ae99391ebf579e8184f26ec1412a902  QA suites and measured evidence
+  f3db699e2a84146b2176bd0e74e4edccc042df48  Architecture and audit documentation
+
+The repository has no Git remote configured. The final handoff commit can
+be identified with git log -1 --oneline. The separately preserved prompt is
+ai_prompt_log.md.
+
+CONTAINERS AND SECURITY
+
+  opspulse-app-1    healthy · 127.0.0.1:8020 → 8000 · UID 10001 appuser
+  opspulse-redis-1  healthy · RediSearch loaded · no published Redis port
+  Redis storage     opspulse_redis-data mounted persistently at /data
+
+Docker 29.10.1, Compose 5.8.1, Git 2.55.0, uv 0.13.10, and Python 3.11.18
+were verified. Compose config validation and the final build succeeded.
+The app root filesystem is read-only and the container has no extra
+capabilities or privileged mode. The cloud Redis image passed a separate
+local smoke check for authentication, ACL isolation, HNSW index creation,
+binary FLOAT32 writes, KNN reads and rate-budget commands.
+
+The existing .env remained owner-only (-rw-------), with its original size
+and modification time. The final scan caught an exact match between the
+Langfuse project route and its configured public identifier. The evidence
+and report now mask that segment. The affected unpublished commits were
+replaced and are recoverable only from the local reflog or object store.
+The reachable Git history and saved image scans passed. The image scans
+covered 9 runtime layers and 13 QA layers.
+
+TESTS AND LIVE SCENARIOS
+
+  Deterministic pytest       39 passed
+  Redis Stack and MiniLM      7 passed
+  Live provider pytest        1 failed at Langfuse Cloud read-back (HTTP 403)
+  Browser                     4 verification checks passed in Chromium
+
+The live HTTP checks passed before the read permission failure. The final
+live run used four real OpenAI invocations. The first live run also used four
+and detected the simulation-label regression. Both runs are preserved.
+
+  Cold policy MISS          2514.86 ms · 354 input / 97 output tokens
+  Semantic policy HIT         22.21 ms · similarity 0.99152779579163
+  Forced fresh BYPASS       1895.20 ms · 354 input / 94 output tokens
+  Simulated incident BYPASS 3229.29 ms · 993 input / 58 output tokens
+                             1 tool execution, 2 model invocations
+
+The paraphrase hit used zero new model tokens, saved an estimated 451 tokens
+and avoided an estimated USD $0.0002968 for that original response.
+Provider counts were measured. Dollar costs and avoidance are estimates.
+
+BENCHMARK RESULTS
+
+Actual ARM64 Compose timings, in milliseconds. There were three warm-up
+requests, 20 measured repeat hits, and five first-seen query-vector cases.
+
+  Measurement                           Median       p95       Target
+  Direct MiniLM compute                  22.78     32.70       measured
+  Memoized embedding request span         0.12      0.68       measured
+  Redis vector lookup                     0.74      2.67       PASS <20 ms
+  Warm backend request                    1.64      5.36       PASS <25 ms
+  Warm client HTTP round trip             4.73     13.07       measured
+  First-seen query vector backend        22.83     48.00       tail above 25 ms
+
+The untuned FP32 backend was 130.48 ms p95 for warm model runs that recomputed
+embeddings. The measured warm target passes with vector memoization. Each
+memoized hit still calls real Redis KNN. Results are local measurements and
+depend on workload and computer resources.
+
+Verified demonstration queries
+
+  Seed   Can you explain the company password reset procedure?
+  Match  Could you explain the company password reset procedure?
+  Redis  0.99152779579163 similarity at a 0.95 acceptance threshold.
+
+  Another qualifying wording pair shares the question
+  "What is the company password reset procedure?" and the possessive form
+  "What is the company's password reset procedure?" (0.98431373 in MiniLM).
+  Staging access and VPN pairs scored 0.98831522 and 0.99213195 in MiniLM.
+
+  Unrelated example
+  "Can you explain the company password reset procedure?" versus
+  "What is the company staging Kubernetes access procedure?"
+  Similarity measured 0.36534739 with the final export. Redis integration
+  verified an unrelated miss and independent intent filtering.
+
+LANGFUSE CLOUD
+
+The locally resolved URL uses the real configured Cloud project. An explicit
+flush of a real Redis cache-hit trace received OTLP HTTP 200 and reported
+zero rejected spans. The trace included request, lookup, embedding,
+and Redis spans with locally measured durations and real IDs.
+
+  Verified delivery trace ID 6323179a0e55c7302a4af14340fce491
+
+The saved evidence masks the project segment because it matches a
+configured identifier. The cockpit shows the exact SDK link.
+
+The Observations API returned HTTP 403 because the configured API key lacks
+traces:read. Cloud ingestion delivery passed. Reading the stored traces and
+their eligibility attributes back from Cloud remains unverified. The SDK
+trace link and context hierarchy were verified locally, including true SDK
+parent/child observations and separate per-call usage in the tool loop.
+
+GENUINE AI AUDIT FINDINGS
+
+  1. The baseline discarded valid SDK links because it matched /trace/
+     while SDK v5 returned /traces/. Link generation now uses the SDK.
+  2. The baseline accepted an existing index by name without checking
+     its schema. It now rejects incompatible dimensions, types and metrics.
+  3. The initial public rate limit was process-local and there was no
+     shared model-call budget. Redis now enforces both public quotas.
+  4. The provider omitted the simulation label in the first live tool
+     response. The backend now prefixes the label after a tool executes.
+  5. Full FP32 encoding on every request dominated initial warm-hit
+     latency. The checked ARM64 INT8 export and bounded vector memo reduced
+     warm p95 while retaining the 0.95 threshold.
+
+Before/after excerpts, risks, commit references and regression tests are
+in audit/initial_ai_audit.md.
+
+RUBRIC STATUS
+
+  Semantic caching (20)                  PASS
+    Real Redis HNSW, FLOAT32 and COSINE, eligibility, TTL, exact and
+    paraphrase hits, unrelated miss and measured warm targets verified.
+    First-seen tail latency is captured above.
+
+  Distributed tracing (20)               PARTIAL
+    SDK instrumentation, observed hierarchy, link generation and actual
+    Cloud OTLP acknowledgement passed. Stored Cloud read-back is blocked
+    by the existing key's scope.
+
+  Containerization and cloud (20)        PARTIAL
+    Local Compose, health, UID, private Redis, secret exclusion and the
+    authenticated cloud Redis image passed. Cloud deployment is PENDING.
+
+  AI prompt audit (15)                   PASS
+    Full prompt and immutable baseline retained. Five findings have
+    corrective code, diffs and evidence in separate Git commits.
+
+  QA and system health (10)              PARTIAL
+    46 deterministic/integration cases passed and local HTTP is healthy.
+    The live case is blocked on Cloud read-back after its API assertions.
+
+  UI and video demonstration (15)        PARTIAL
+    The running cockpit passed actual Chromium checks. Video is PENDING.
+
+REMAINING BLOCKER AND DEPLOYMENT PREREQUISITES
+
+A Langfuse project operator needs to inspect the existing traces after
+signing in with trace access, or supply a same-project verification key
+with traces:read. Runtime ingestion can keep its scoped write credential.
+
+A future cloud deployment needs the following approvals and configuration.
+
+  - Approval for hosting, usage budget, and any public endpoint.
+  - Linked Railway project and private staging environment. Upload the
+    root app Dockerfile and deploy/redis Dockerfile as separate services.
+  - A 1 GiB persistent Redis volume mounted at /data, Redis Stack with
+    RediSearch available, and a long URL-safe REDIS_PASSWORD. Keep Redis
+    internal without a public TCP proxy or domain.
+  - The app's authenticated private REDIS_URL, APP_ACCESS_TOKEN,
+    PUBLIC_MODE=true, a unique CACHE_NAMESPACE, project-scoped OpenAI and
+    Langfuse keys, and the actual Langfuse region supplied as service
+    variables. Configure /health and create an HTTPS app domain only
+    after the private readiness and security checks pass.
+  - Spend alerts and limits, CHAT_REQUESTS_PER_MINUTE, MAX_LLM_CALLS_PER_DAY,
+    and one initial app replica for consistent process-local cockpit metrics.
+    Set a supported model and corresponding pricing before the default
+    GPT-4.1-mini snapshot shuts down on January 14, 2027.
+
+Initial hosting estimate is one app replica at 1 vCPU and 512 MiB–1 GiB
+RAM and Redis at 0.5 vCPU and 512 MiB RAM with 1 GiB persistent storage.
+A planning scenario averaging 0.6 GB RAM plus 0.10 vCPU combined is about
+USD $8.15/month including 1 GB of volume storage before egress or API
+charges, subject to actual use and Railway plan/rates. Nothing has been
+provisioned.
+
+MANUAL CAPTURES AND NEXT ACTION
+
+Capture healthy Compose and HTTP readiness, then a fresh MISS, a semantic
+HIT, a forced BYPASS, and the labeled simulated tool request. Include the
+corresponding stored Langfuse views once read access is available, plus
+test results and the benchmark summary. After authorized cloud deployment
+capture the real HTTPS health endpoint and private Redis topology.
+
+The next action is to confirm the stored observations using a project
+member’s trace access, then record the local walkthrough. Obtain separate
+approval before cloud provisioning or Git remote publication.
+
+Recording reference with exact source lines and commands
+  audit/OpsPulse_Recording_Reference.md
+
+Evidence index
+  README.md#evidence
+  evidence/pytest_deterministic.txt
+  evidence/pytest_redis_stack_integration.txt
+  evidence/pytest_live_openai_langfuse.txt
+  evidence/pytest_live_initial_simulated_label_regression.txt
+  evidence/benchmark_warm_semantic_cache.json
+  evidence/benchmark_fp32_uncached_embeddings.json
+  evidence/minilm_export_comparison.txt
+  evidence/langfuse_otlp_delivery.json
+  evidence/docker_compose_build.txt
+  evidence/container_health_and_isolation.txt
+  evidence/cloud_redis_container_smoke.txt
+  evidence/secret_exclusion.txt
+  evidence/browser_cockpit_verification.txt

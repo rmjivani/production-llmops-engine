@@ -15,7 +15,7 @@ Status **PENDING**. Capture the running local service and actual request outputs
 | Agent, provider call, and measured executions | `src/agent/backend.py:95`, `src/agent/backend.py:164` |
 | OpenTelemetry context and SDK link | `src/telemetry/tracing.py:55`, `src/telemetry/tracing.py:102`, `src/telemetry/tracing.py:112` |
 | Cockpit form, waterfall and responsive layout | `src/static/index.html:41`, `src/static/app.js:45`, `src/static/style.css:85` |
-| Actual Redis and live OpenAI tests | `tests/test_semantic_cache.py:160`, `tests/test_live_providers.py:19` |
+| Actual Redis and live OpenAI tests | `tests/test_semantic_cache.py:160`, `tests/test_live_providers.py:20` |
 | Baseline trace-link and vector-schema findings | `audit/initial_ai_audit.md:7`, `audit/initial_ai_audit.md:27` |
 | Railway requirements | `README.md:165`, `deploy/redis/Dockerfile:1` |
 
