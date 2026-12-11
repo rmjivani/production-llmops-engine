@@ -6,12 +6,12 @@ WORKDIR /srv/opspulse
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
     HF_HOME=/opt/opspulse-models HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_XET=1
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+RUN uv sync --locked --no-dev --no-cache
 COPY src/cache/embedding.py src/cache/embedding.py
 RUN .venv/bin/python -m src.cache.embedding
 
 FROM builder AS qa
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+RUN uv sync --locked --no-cache
 COPY src ./src
 COPY tests ./tests
 ENV HF_HUB_OFFLINE=1
