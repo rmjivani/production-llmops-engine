@@ -58,7 +58,7 @@ B. Keep bypass off. Send exactly:
    earlier verified cold MISS from the saved records and keep 07 pending.
    Say: “A cold policy query generates and stores one eligible answer.”
 
-C. With bypass still off, send exactly:
+C. If B returned a usable MISS or HIT, keep bypass off and send exactly:
    Could you explain the staging Kubernetes access procedure?
    Show HIT, the actual similarity, the span marks and zero provider
    tokens. Capture evidence/08_production_semantic_hit.png if it hits.
@@ -66,6 +66,8 @@ C. With bypass still off, send exactly:
    0.988315 in the ARM64 benchmark. The threshold is 0.95.
    Say: “The wording changed. The policy is the same, and the score
    clears the reuse threshold.”
+   If B failed or reported a budget error, show the saved semantic HIT
+   during the QA segment and leave 08 pending.
 
 D. If A used two calls and the remaining allowance permits it, check
    Force Cache Bypass and send exactly:

@@ -35,13 +35,14 @@ Capture the next four screenshots during the same recording take. The [recording
 | --- | --- |
 | [Final offline regressions](pytest_submission_offline.txt) | 43 passed, 8 deselected, one deprecation warning |
 | [Prior Redis Stack and MiniLM tests](pytest_phase4_redis_integration.txt) | Seven real integration tests passed |
-| [Prior live provider test](pytest_live_openai_langfuse.txt) | Production credentials were outside this local run. Its live scenarios completed and automated Cloud read-back failed with HTTP 403. |
+| [Prior live provider test](pytest_live_openai_langfuse.txt) | Earlier local live scenarios completed. Automated Cloud read-back failed with HTTP 403. |
 | [Production verification](railway_production_verification.ndjson) | Cold MISS, paraphrase HIT, force BYPASS, simulated incident, warm and first-seen latencies |
 | [Production span check](railway_production_span_verification.json) and [OTLP receipts](railway_langfuse_otlp_receipts.json) | 18 request traces, four provider spans, one tool span, successful hierarchy and duration verification, and 18 accepted deliveries |
 | [Production browser checks](railway_production_browser.txt) | Four Chromium checks including responsive layout and inert model markup |
 | [Local Langfuse visual review](langfuse_visual_verification.txt) | Earlier user review of 254 observations and a 3.23 s multi-step trace |
 | [HTTPS health](railway_final_https_health.json), [Redis domains](railway_redis_public_domains.json) and [Redis TCP proxies](railway_redis_tcp_proxies.json) | HTTP health, blocked unauthenticated calls, and empty public Redis listings |
 | [Trial credit snapshot](railway_final_trial_credit.json) and [API CPU gauge](railway_api_cpu_limit_gauge.json) | Recorded usage and runtime CPU reading. CPU cap enforcement remains unverified. |
+| [Submission credential audit](submission_security_scan.txt) | Full history and working-tree scan summary, with no private credential matches |
 | [Submission ignore checks](submission_ignore_check.txt) | Git and scratch Docker context checks with 15 dummy credential paths |
 
 The [project README](../README.md#evidence) links the earlier benchmarks, image checks and deployment records. The [submission audit](../audit/OpsPulse_Final_Submission_Audit.txt) records the rubric and publication preflight.

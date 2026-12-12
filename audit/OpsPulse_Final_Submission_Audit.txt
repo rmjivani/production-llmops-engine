@@ -1,0 +1,216 @@
+OPSPULSE — FINAL SUBMISSION AUDIT
+AD331 | December 11, 2026 | America/Los_Angeles
+
+Repository
+  /Users/rizwan/Documents/AD331/production-llmops-engine
+Production cockpit
+  https://opspulse-api-production-a7ccbdfc.up.railway.app/
+Production health
+  https://opspulse-api-production-a7ccbdfc.up.railway.app/health
+Local cockpit
+  http://127.0.0.1:8020/
+Recording reference
+  audit/OpsPulse_Recording_Reference.txt
+  /Users/rizwan/Desktop/OpsPulse_Recording_Reference.txt
+
+Production verification is preserved from the deployed run. This final
+submission pass used offline regression tests, evidence inspection and
+read-only credential and publication checks. Both applications were
+left running. No provider or embedding requests, infrastructure changes,
+cache clears, budget resets, paid upgrades or remote publication occurred.
+
+RUBRIC ASSESSMENT
+
+20  Semantic caching — PASS
+    Redis Stack HNSW, 384-dimensional FLOAT32 cosine vectors, a 0.95
+    similarity threshold, intent tags, namespace isolation and 24-hour
+    TTL were backed by tests and production evidence. The password
+    reset production pair returned MISS then HIT at 0.997879. Force
+    refresh returned BYPASS with 354 prompt and 114 completion tokens.
+    The staging recording pair scored 0.998519 in the portable FP32
+    benchmark and 0.988315 in the ARM64 benchmark. Those measurements
+    cover selected pairs. Other possible collisions remain a limitation.
+
+20  Distributed tracing — PARTIAL
+    Production records passed hierarchy and positive-duration checks for
+    18 requests, including four provider spans and one tool span.
+    Langfuse accepted all 18 traced requests via OTLP HTTP 200, with
+    zero rejected spans. Stored observations were visually verified.
+    Screenshot 11 matches the trace ID for first-seen vector 4 in the
+    production benchmark. Langfuse displays environment default. Use
+    deployment timestamps and matching trace records for attribution.
+    Automated stored-observation read-back remains HTTP 403 because
+    the runtime credentials are ingestion-only. The permissions were
+    preserved. The previous failing live read-back remains in evidence.
+    The user also verified a local 3.23 s trace with two GPT-4.1-mini
+    generations, a tool span, session and invocation metadata, Langfuse
+    5.3.0, and OpenTelemetry 1.46.1.
+
+20  Containerization and cloud deployment — PARTIAL
+    Railway OpsPulse production in ams reported one running replica per
+    service. The non-root API and authenticated Redis Stack both reported
+    SUCCESS. HTTPS cockpit and health checks returned 200, with ready
+    Redis, vector index, embeddings and trace project resolution.
+    Unauthenticated chat and metrics returned 401. Private Redis DNS
+    and the attached 500 MB volume were verified. Public Redis domain
+    and TCP proxy listings were empty. The manifest configured one API
+    vCPU and 750 MB RAM. Runtime and RailQL reported a 10-core gauge,
+    leaving API CPU cap enforcement unverified.
+
+15  AI prompt audit — PASS
+    The first working AI draft is preserved. The audit includes the
+    discarded SDK trace URL, unverified existing Redis index schema,
+    worker-local rate limits without a provider budget, simulation
+    labeling that depended on model compliance, and repeated encoding
+    that dominated the warm path. audit/initial_ai_audit.md records
+    initial and corrected code, risk, diffs and verification.
+
+10  QA and system health — PASS
+    The final offline run passed 43 tests. Earlier real Redis and
+    MiniLM integration passed seven tests. Saved local and production
+    checks confirm health, while the cloud read-back failure stays
+    open under the tracing assessment.
+
+15  UI and video demonstration — PARTIAL
+    Four production Chromium checks passed for chat, live metrics,
+    waterfall, trace link, small-screen layout, error recovery and
+    inert markup. The video and screenshots 07–10 remain PENDING.
+
+These are evidence-based statuses. The standalone assignment sheet was
+unavailable. The video duration, format, upload location, submission
+contents and grader-sharing rules still need course portal confirmation.
+
+MEASURED PRODUCTION PERFORMANCE
+
+                                      Samples    Median    p95 (ms)
+  Warm backend hit                       10       2.107       6.10
+  Warm Redis lookup                      10       1.089       4.99
+  Warm external HTTPS                    10     215.012     312.79
+  First-seen embedding                    4      39.435      46.20
+  First-seen backend hit                  4      43.657      49.28
+  First-seen external HTTPS               4     268.465     321.51
+
+The warm Redis and backend p95 targets passed for this sample. The
+first-seen backend p95 was above 25 ms. Each HTTPS result includes
+external network time. These were small sequential sets.
+
+The recorded production MISS used 354 prompt and 112 completion tokens.
+The paraphrase HIT avoided 466 tokens and an estimated $0.0003208. The
+INC-1042 verification executed one simulated tool with two provider calls
+and reported 993 prompt and 58 completion tokens. Token counts are
+measured usage. Dollar amounts use estimated model rates.
+
+Trial policy
+  Railway trial expires after 30 days or credit exhaustion. The saved
+  deployment-time snapshot reported $0.000263 used and $4.999737 left,
+  with no payment method or usage subscription. That snapshot does
+  not establish current credit or uptime.
+
+Provider-call allowance
+  The app budget is eight provider invocations in each 24-hour Redis
+  window, starting with the first invocation. Four remaining is an
+  estimate from the recorded verification. The counter and remaining
+  window were unavailable for direct verification. Use the recording
+  runbook to limit the take to four calls. Keep the saved bypass
+  result as the fallback if the incident uses three calls.
+
+SECURITY AND PUBLICATION PREFLIGHT
+
+A scan covered 224 local Git objects, including the full reachable
+history, other refs, reflogs and unreachable objects, plus 113
+non-ignored working files. It checked OpenAI, Langfuse, Railway, Redis,
+and bearer credentials against known fingerprints and recognizable
+patterns, along with credential file paths. No private credential or
+tracked .env or .opspulse path was detected. Four superseded reflog
+blobs contained a Langfuse public project identifier. The reachable
+branch and current text files had no match for that identifier. The
+scan found no need to rotate credentials or rewrite Git history.
+
+The 21 staged submission files went through a separate credential
+scan with zero matches. Git and a scratch Docker build excluded
+15 dummy credential paths. .env.example remains a placeholder file.
+.gitignore, .dockerignore and .railwayignore protect the runtime
+credential paths. Prior cloud allowlist and image evidence remain
+available under evidence/. Only safe summaries are supplied here.
+
+Nine screenshots were matched to their Desktop originals before review.
+Eight repository copies had opaque masks over account labels, profile
+icons or a dashboard project route. Pixels outside the masks and the
+Desktop originals were preserved. Older committed copies of 01–03
+have visible account UI details. Private visibility is recommended.
+
+Git branch master has no remotes. GitHub CLI 2.102.0 was authenticated,
+and the proposed repository was not found in the authenticated account.
+The preflight made no remote writes. After explicit approval, run from
+the repository root:
+
+  gh repo create production-llmops-engine --private --source=. --remote=origin
+  git -c push.followTags=false push --set-upstream origin master
+
+Confirm the course accepts a private repository and grant the grader
+access using the course instructions. Publish the reviewed branch.
+Avoid pushing all refs or mirroring local history.
+
+GIT REFERENCES
+
+  ebc00e6273150bff3c83e891d47b1245bce2fe2b  Original AI implementation
+  03d2bbb0ab2ba3e7c38911a004ac13c2052db16a  Core remediation
+  23837d2efcf53260a2aab7a648adca1ea27d62b7  Embedding tuning and labeling
+  8128e3641ae99391ebf579e8184f26ec1412a902  Tests and benchmarks
+  b5735daf2b0f0484963cd6879a2daf99a4179ea2  Railway readiness and OTLP
+  725ccbfa4e81d9a480f5fe05a0ab119048d6b99c  Portable locked container build
+  931c68240cd763428d05fda32d169d54f13cd1bf  Production audit and handoff
+  63eab979b5423909f29e78e32ecec9aa1b6240d5  Reviewed submission evidence and guide
+
+The following local commit adds this report. The command git rev-parse
+HEAD resolves that handoff commit from the checkout.
+
+OFFLINE TEST RESULTS AND EXCLUSIONS
+
+  HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 OPSPULSE_RUN_LIVE=0 \
+    .venv/bin/python -m pytest -vv -m 'not integration and not live' -p no:cacheprovider
+
+  43 passed, 8 deselected, one Starlette TestClient deprecation warning.
+  Seven real Redis/MiniLM integration tests and one live OpenAI/Langfuse
+  test were deselected. The earlier Redis/MiniLM suite passed seven.
+  The earlier live test reached cloud storage read-back and failed 403.
+  Full output is in evidence/pytest_submission_offline.txt.
+
+SCREENSHOT INVENTORY
+
+  01_langfuse_tracing_overview.png       Local application Cloud observations
+  02_langfuse_trace_hierarchy.png        Local tool-loop hierarchy
+  03_langfuse_generation_metadata.png   Local generation metadata
+  04_railway_production_services.png     Both production services online
+  05_railway_private_redis.png           Redis private networking
+  06_production_https_health.png         Public health response
+  11_production_langfuse_trace.png      Matched stored production trace
+  12_railway_trial_usage.png             Trial usage view
+  13_langfuse_production_overview.png    Shared project after the production run
+
+See evidence/README.md for exact original names and redactions, the
+Railway service and health records, actual timings, OTLP receipts,
+security test output and the stored trace screenshots.
+
+REMAINING MANUAL SUBMISSION TASKS
+
+1. Verify course video length, upload format, sharing and submission
+   requirements. The recording reference suggests six minutes.
+2. Record one production take using the supplied A–D sequence. Capture
+   10_production_tool_execution.png, 07_production_cache_miss.png,
+   08_production_semantic_hit.png and 09_production_force_bypass.png
+   at the marked points. If the cache seed is already present or the
+   estimated budget precludes the final bypass, show the saved result
+   and report the corresponding screenshot as pending.
+3. Review the recording and screenshots for visible credentials or
+   dashboard identifiers. Add the new captures and update the evidence
+   index. Keep the production access token out of the recorded content.
+4. Approve private GitHub publication before creating or pushing the
+   repository. Provide grader access and submit the verified links
+   and recording through the course portal.
+
+The Redis deployment is a single persistent node. Caching is limited to
+three synthetic policies. Incident and service results are simulated.
+Metrics and the embedding memo are process-local. The live deployment
+limits, trial, namespace attribution, read-back and budget constraints
+above should be stated during recording.
