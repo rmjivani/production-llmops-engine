@@ -502,3 +502,13 @@ The authenticated Railway preflight found an active $5 trial, zero starting spen
 The API retained the existing Docker and uv lockfile, with a build fix for Railway’s cache-mount validation. Railway rejected the baseline mount syntax because it lacked a cache ID. Removing the optional uv cache mounts retained a locked dependency install without a service-specific Dockerfile. Deployment reads the existing provider settings over standard input during configuration and uses Railway references for its private Redis address and password. The optional OTLP receipt logger records only response status, rejected-span count and trace IDs, allowing production delivery checks without increasing the runtime key’s permissions.
 
 The final outcomes, resource usage, and any outstanding verification are recorded in [audit/OpsPulse_Final_Cloud_Audit.txt](audit/OpsPulse_Final_Cloud_Audit.txt).
+
+## Step 5I — Submission preparation
+
+The final request authorized evidence review and local documentation, an offline regression run, a local commit, and GitHub publication preflight. Production model calls, embedding requests, cache and budget resets, Railway changes, remote publication, and video recording were reserved. After the interruption, the completed credential scan, publication preflight and offline test run were retained.
+
+Nine supplied screenshots were matched to their Desktop originals and reviewed. The submission copies mask account and dashboard identifiers, with outside-mask pixel verification and per-file provenance in [the evidence index](evidence/README.md). The original captures remain on the Desktop. Screenshots 07–10 are deferred to the same take as the video.
+
+Production delivery verification found 18 accepted OTLP request traces. The user visually verified stored Cloud observations. A screenshot trace was matched to a recorded production benchmark request. The ingestion-only runtime key still returns HTTP 403 for automated stored-observation read-back. The dashboard label is `default`, so production attribution uses matching trace records and deployment timestamps.
+
+The offline suite passed 43 tests. Seven Redis/MiniLM integration tests and one live provider/read-back test were deselected. The final documentation records the measured production latency, the unverified runtime CPU cap, trial expiry and the estimated provider-call allowance. The readiness check recommends a private GitHub repository and leaves publication, recording and the remaining captures for approval or manual submission. See the [submission audit](audit/OpsPulse_Final_Submission_Audit.txt) and [recording reference](audit/OpsPulse_Recording_Reference.txt).

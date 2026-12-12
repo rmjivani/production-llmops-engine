@@ -178,7 +178,7 @@ The app’s public `/health` returned HTTP 200 with Redis, vector index, embeddi
 
 Uploads used the authenticated Railway CLI and separately allowlisted source contexts. The API archive contained 22 files. Redis was built from just its Dockerfile, startup script, and ignore file. The archives omit dotenv files, histories, virtual environments, audit artifacts, and screenshots. The first API container build failed because Railway requires an ID on cache mounts. Removing those optional mounts kept the dependency installation locked and portable. [Upload manifest](evidence/railway_api_upload_manifest.txt) · [Initial build rejection](evidence/railway_api_failed_build.ndjson)
 
-The account entered deployment with a $5 trial grant, no default payment method, and no paid usage subscription. Resource use draws down the trial grant. The final check reported $0.000263 in usage and $4.999737 in remaining trial credit. The control plane confirmed the API’s 1 vCPU setting. Service metrics and the RailQL gauge reported a 10-core limit, so runtime enforcement of the cap remains unverified. [Railway trial policy](https://docs.railway.com/pricing/free-plan) · [Cloud audit](audit/OpsPulse_Final_Cloud_Audit.txt)
+The account entered deployment with a $5 trial grant, no default payment method, and no paid usage subscription. Resource use draws down the trial grant. The deployment-time check reported $0.000263 in usage and $4.999737 in remaining trial credit. Railway’s trial expires after 30 days or when the credit is exhausted. The saved usage is a historical snapshot. The control plane confirmed the API’s 1 vCPU setting. Service metrics and the RailQL gauge reported a 10-core limit, so runtime enforcement of the cap remains unverified. [Railway trial policy](https://docs.railway.com/pricing/free-plan) · [Cloud audit](audit/OpsPulse_Final_Cloud_Audit.txt)
 
 ### Production measurements
 
@@ -186,11 +186,11 @@ The seeded policy request returned MISS and used 354 input and 112 output tokens
 
 | Production measurement | Samples | Median | p95 |
 | --- | ---: | ---: | ---: |
-| Warm backend cache hit | 10 | 2.107 ms | 6.101 ms |
+| Warm backend cache hit | 10 | 2.107 ms | 6.10 ms |
 | Warm Redis vector search | 10 | 1.089 ms | 4.991 ms |
-| Warm external HTTPS round trip | 10 | 215.012 ms | 312.790 ms |
+| Warm external HTTPS round trip | 10 | 215.012 ms | 312.79 ms |
 | First-seen embedding span | 4 | 39.435 ms | 46.200 ms |
-| First-seen backend cache hit | 4 | 43.657 ms | 49.280 ms |
+| First-seen backend cache hit | 4 | 43.657 ms | 49.28 ms |
 | First-seen external HTTPS round trip | 4 | 268.465 ms | 321.514 ms |
 
 The measured warm backend and Redis targets passed in this run. First-seen vectors and external network round trips have different latency distributions. p95 is nearest-rank in these small samples. [Production benchmark](evidence/railway_production_verification.ndjson)
@@ -203,9 +203,12 @@ The exact initial request is in [ai_prompt_log.md](ai_prompt_log.md). Commit `eb
 - Counters and the vector memo are process-local. Redis uses a single persistent node in this configuration. The production cloud scale and decoupled metrics storage are unverified.
 - Redaction detects recognizable identifiers and known secret values. Arbitrary personal data should stay out of requests. Free-form inputs still go to the LLM after best-effort redaction.
 - Local ARM64 and Railway production measurements are reported separately. Latency depends on the embedding artifact, whether the vector is memoized, workload, and network path.
-- Langfuse acknowledged 18 of 18 sampled Railway request traces with HTTP 200 and zero rejected spans. The local and production OTLP delivery checks are separate from stored Cloud observation read-back. The earlier automated read-back returned HTTP 403 under the ingestion key. The supplied visual dashboard evidence is for the local application’s Cloud traces. The recording remains pending. [User-supplied visual evidence](evidence/langfuse_visual_verification.txt)
+- Langfuse acknowledged 18 of 18 sampled Railway request traces with HTTP 200 and zero rejected spans. Stored Cloud traces were visually verified. The ingestion-only runtime credentials return HTTP 403 on automated stored-observation read-back. The project shows environment `default`. Production attribution uses the Railway deployment window and corresponding trace records, including the matched first-seen benchmark trace in the supplied screenshot. [Delivery receipts](evidence/railway_langfuse_otlp_receipts.json) · [Stored production trace](evidence/11_production_langfuse_trace.png)
+- The last read-only estimate was four provider invocations available out of eight per 24-hour budget window. The current Redis quota counter and its expiry were unavailable for direct verification. Recording, screenshots 07–10, and GitHub publication are pending. [Recording reference](audit/OpsPulse_Recording_Reference.txt)
 
 ## Evidence
+
+The [evidence index](evidence/README.md) links the nine reviewed screenshots, redaction details, and the remaining capture plan. The [final offline run](evidence/pytest_submission_offline.txt) recorded **43 passed**, seven Redis/MiniLM integration tests and one live provider/read-back test deselected, and one deprecation warning.
 
 | Artifact | Contains |
 | --- | --- |
@@ -221,8 +224,9 @@ The exact initial request is in [ai_prompt_log.md](ai_prompt_log.md). Commit `eb
 | [Cloud Redis smoke](evidence/cloud_redis_container_smoke.txt) | Authenticated local cloud-image verification |
 | [Secret exclusion](evidence/secret_exclusion.txt) | Value-free Git and image-layer checks |
 | [Browser verification](evidence/browser_cockpit_verification.txt) | Chromium checks against the live cockpit |
-| [Final audit](audit/OpsPulse_Final_Local_Audit.txt) and [recording reference](audit/OpsPulse_Recording_Reference.md) | Rubric status, remaining prerequisites and exact recording steps |
+| [Submission audit](audit/OpsPulse_Final_Submission_Audit.txt) and [recording reference](audit/OpsPulse_Recording_Reference.txt) | Final rubric status, publication preflight, recording instructions and capture points |
+| [Local audit](audit/OpsPulse_Final_Local_Audit.txt) | Historical local verification and handoff |
 | [Railway preflight](evidence/railway_trial_preflight.txt) and [production service inventory](evidence/railway_production_services.json) | Trial eligibility and deployed services |
 | [Production HTTPS scenarios and benchmark](evidence/railway_production_verification.ndjson) and [browser verification](evidence/railway_production_browser.txt) | Observed requests, timing samples, and the live cockpit |
-| [Production OTLP receipts](evidence/railway_langfuse_otlp_receipts.json) and [visual evidence](evidence/langfuse_visual_verification.txt) | Production delivery acceptance and separate dashboard verification of local traces |
+| [Production OTLP receipts](evidence/railway_langfuse_otlp_receipts.json) and [visual evidence](evidence/langfuse_visual_verification.txt) | Production delivery acceptance and historical dashboard verification of local traces |
 | [Cloud handoff](audit/OpsPulse_Final_Cloud_Audit.txt) | Production status, resource usage, rubric and remaining captures |

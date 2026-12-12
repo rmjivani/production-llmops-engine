@@ -1,0 +1,26 @@
+OpsPulse submission credential audit — December 11, 2026
+
+Initial scope
+  224 local Git objects, including the publication branch, other refs,
+  reflogs and unreachable objects.
+  188 publication-branch objects and 29 additional reflog paths.
+  113 non-ignored working files, including documentation, audit logs and
+  test output. Screenshot pixels and metadata were reviewed separately.
+
+Verification used exact in-memory fingerprints of configured OpenAI,
+Langfuse, Railway, Redis and production bearer credentials. It also
+checked recognizable token/private-key formats and credential file paths.
+No private credential match or tracked credential path was detected.
+
+The four matches were a Langfuse public project identifier in superseded
+local reflog blobs. These were the earlier local audit, OTLP delivery
+record, initial live simulation-label test output and live provider test
+output. The project identifier was masked on the reachable branch
+before submission prep. The associated private secret key was absent.
+Publish only the reviewed master branch after approval. Reflog history
+was preserved, and the scan found no need for credential rotation.
+
+The current screenshot review and its redactions are in evidence/README.md.
+The older 01–03 PNGs in reachable history show account UI details. This
+informs the recommendation for private GitHub visibility.
+Ignore checks are recorded in evidence/submission_ignore_check.txt.

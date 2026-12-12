@@ -4,6 +4,10 @@
 **/.env.*
 .venv/
 .opspulse/
+**/.opspulse/
+**/.railway/config.json
+**/.config/gh/hosts.yml
+**/.netrc
 .git/
 .aws/
 .agents/

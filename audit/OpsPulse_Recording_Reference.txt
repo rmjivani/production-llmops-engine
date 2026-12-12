@@ -1,0 +1,208 @@
+OPSPULSE — RECORDING REFERENCE
+AD331 | Production demonstration
+
+REQUIREMENTS AND SETUP
+
+The original request and rubric are preserved in ai_prompt_log.md, lines
+441–450. The standalone course assignment sheet was unavailable. Its
+required duration, video format, upload destination and sharing rules
+could not be verified. Confirm those items in the course portal first.
+The timings below suggest a six-minute take. Adjust to the course limit.
+
+Repository  /Users/rizwan/Documents/AD331/production-llmops-engine
+Cockpit     https://opspulse-api-production-a7ccbdfc.up.railway.app/
+Health      https://opspulse-api-production-a7ccbdfc.up.railway.app/health
+Local app   http://127.0.0.1:8020/
+Railway     https://railway.com/dashboard
+Langfuse    https://us.cloud.langfuse.com/
+
+Use one browser window with three tabs in this order: cockpit, Railway,
+Langfuse. Sign in to both dashboards and select the OpsPulse project
+before recording. Keep a terminal and one editor split available.
+Pre-open the evidence index and the source ranges listed below. Hide
+address bars for authenticated dashboard captures, workspace identities,
+variable pages and all password or access-token views.
+
+With recording paused, obtain the cockpit token without displaying it:
+
+  cd /Users/rizwan/Documents/AD331/production-llmops-engine
+  pbcopy < .opspulse/railway-access-token
+
+Paste into the cockpit's Access token field. Once authenticated, clear
+the clipboard with printf '' | pbcopy. Leave that tab open and keep the
+token field out of the capture. The file is owner-only and ignored by Git.
+
+0:00–2:30  COCKPIT AND SEMANTIC CACHING (20 + 15 POINTS)
+
+Start recording once and capture screenshots during the same take. The
+last read-only estimate was four provider invocations remaining out of
+eight per 24-hour window started by the first provider call. The Redis counter was not
+directly verified. Use one attempt per request. Stop spending when the
+visible span counts or budget response indicate the remaining allowance
+is exhausted. Do not clear Redis or reset budgets to get a MISS.
+
+A. Keep Force Cache Bypass off. Send exactly:
+   Use the incident_status tool to check incident INC-1042.
+   Show BYPASS, the simulated enterprise label and the tool and model
+   spans. Count the LLM Generation spans before the next prompt. Open
+   Inspect trace in a background tab for the later tracing segment.
+   Capture evidence/10_production_tool_execution.png.
+   Say: “The incident is simulated. Status lookups bypass the semantic
+   cache and the tool loop used the model the number of times shown here.”
+
+B. Keep bypass off. Send exactly:
+   Can you explain the staging Kubernetes access procedure?
+   Show the actual badge, backend time and token use. Capture the MISS
+   as evidence/07_production_cache_miss.png. Staging was the best cold
+   candidate in the last inspection. If it is already cached, show the
+   earlier verified cold MISS from the saved records and keep 07 pending.
+   Say: “A cold policy query generates and stores one eligible answer.”
+
+C. With bypass still off, send exactly:
+   Could you explain the staging Kubernetes access procedure?
+   Show HIT, the actual similarity, the span marks and zero provider
+   tokens. Capture evidence/08_production_semantic_hit.png if it hits.
+   The staging pair scored 0.998519 in the portable FP32 benchmark and
+   0.988315 in the ARM64 benchmark. The threshold is 0.95.
+   Say: “The wording changed. The policy is the same, and the score
+   clears the reuse threshold.”
+
+D. If A used two calls and the remaining allowance permits it, check
+   Force Cache Bypass and send exactly:
+   Could you explain the company password reset procedure?
+   Show BYPASS and fresh provider tokens. Capture
+   evidence/09_production_force_bypass.png, then clear the checkbox.
+   If A used three calls, show the saved successful forced-refresh
+   record. Keep 09 pending and skip new generation. The terminal
+   command below displays the recorded cache decision, force-refresh
+   reason and token counts without printing the trace URL.
+
+     jq -c 'select(.scenario == "forced refresh") | {scenario,cache_status,bypass_reason,prompt_tokens,completion_tokens}' evidence/railway_production_verification.ndjson
+   Say: “The checkbox asks for a fresh answer. This bypass is explicit.”
+
+One full take normally consumes 1 seed + 0 hit + 1 forced refresh +
+2 incident calls = 4. The incident can use three calls. In that case the
+budget-safe sequence is 3 incident + 1 seed + 0 hit, with saved bypass
+evidence. Avoid a second take just for screenshots.
+
+2:30–3:25  DISTRIBUTED TRACING (20 POINTS)
+
+Switch to the background Inspect trace tab. Show the root request and
+its nested spans. Show the LLM and tool spans for A or compare a hit
+that has no LLM Generation. Existing screenshots 11 and 13 can stand in
+for the dashboard if the browser session needs a fresh sign-in. Display
+the capture labels and real trace evidence, without showing credentials.
+Langfuse displays the environment as default. Attribute a trace to
+production using the deployed run window and corresponding Railway
+trace records. The 18 matched OTLP receipts all returned 200 with zero
+rejected spans. Stored traces were visually verified. The automated
+read-back remains HTTP 403 under ingestion-only credentials.
+
+Say: “The browser and Langfuse show the same request trace. The production
+trace IDs match the deployment logs, and stored spans are visible here.”
+
+3:25–4:20  CONTAINERIZATION AND CLOUD DEPLOYMENT (20 POINTS)
+
+Open Railway's OpsPulse production environment. Refer to evidence 04 for
+both services, 05 for private Redis networking, 06 for HTTPS health, and
+12 for the trial view. Use the following read-only terminal commands as
+one block when you need live confirmation. They do not generate model
+calls or embeddings while the already-ready service stays healthy.
+Saved evidence 06 is the fallback if runtime health has degraded.
+
+  cd /Users/rizwan/Documents/AD331/production-llmops-engine
+  curl -fsS -w '\nHTTP %{http_code}\n' https://opspulse-api-production-a7ccbdfc.up.railway.app/health
+  railway service list --environment production --json | jq 'map({name,status,replicas: .replicas.running})'
+  railway private-network status -s opspulse-redis -e production --json | jq '[.privateNetworks[].endpoint.hostname]'
+  railway domain list -s opspulse-redis -e production --json | jq '.domains | length'
+  railway tcp-proxy list -s opspulse-redis -e production --json | jq '.proxies | length'
+
+Say: “The HTTPS API is public and chat is authenticated. Redis uses
+Railway private networking and has no public domain or TCP proxy.”
+
+4:20–5:05  AI PROMPT AUDIT (15 POINTS)
+
+Show ai_prompt_log.md and audit/initial_ai_audit.md. The actual generated
+baseline is ebc00e6. Show the early URL error and the SDK fix, then
+briefly point to the index schema check and public generation budget.
+The Phase 4 Dockerfile fix removed optional cache mounts rejected by
+Railway and retained the locked uv install.
+
+  git --no-pager log -12 --oneline
+  git --no-pager show ebc00e6:src/telemetry/tracing.py | nl -ba | sed -n '101,113p'
+  git --no-pager diff ebc00e6 03d2bbb -- src/cache/semantic_cache.py | head -75
+
+Say: “This is the original generated commit. The follow-up fixes match
+specific failures in trace links, index assumptions and spend controls.”
+
+5:05–6:00  QA, BENCHMARKS AND LIMITATIONS (10 POINTS)
+
+  tail -7 evidence/pytest_submission_offline.txt
+  cat evidence/railway_production_span_verification.json
+  cat evidence/railway_final_https_health.json
+  jq -c 'select(.scenario == "cold MISS" or .scenario == "semantic paraphrase") | {scenario,cache_status,similarity,prompt_tokens,completion_tokens}' evidence/railway_production_verification.ndjson
+
+Show 43 offline tests passed. Seven Redis/MiniLM integration tests and
+one live provider/read-back test were excluded from the final run. The
+previous seven integration tests and four production Chromium checks are
+recorded. The earlier live scenarios passed before the read-back 403.
+
+Measured production p95 in milliseconds
+  Warm backend 6.10 | warm Redis lookup 4.99 | warm external HTTPS 312.79
+  First-seen embedding 46.20 | first-seen backend 49.28
+  First-seen external HTTPS 321.51
+
+Say: “The warm backend and external HTTPS clocks measure different
+parts of the journey. The first-seen path also computes an embedding.”
+
+State the remaining limitations: automated Langfuse read-back is 403,
+the dashboard label is default, and production attribution follows trace
+records and timestamps. Railway's manifest sets 1 vCPU for the API, and
+the runtime gauge reported 10 cores. Enforcement remains unverified.
+The Railway trial expires after 30 days or credit exhaustion. The
+remaining provider budget is estimated. The live benchmark is a small
+sample. Video and screenshots 07–10 remain submission work until captured.
+
+PRE-OPEN THESE FILES AND CODE RANGES
+
+All paths are relative to the repository path above. The commands use
+plain output and need no pager.
+
+  nl -ba src/agent/backend.py | sed -n '95,157p;164,229p'
+    Quota per generation, tool loop, label, and HIT/MISS/BYPASS branches.
+  nl -ba src/cache/semantic_cache.py | sed -n '22,34p;58,76p;108,142p'
+    Cosine score, HNSW, tag-filtered nearest search, threshold and TTL.
+  nl -ba src/cache/embedding.py | sed -n '52,66p'
+    Local MiniLM vector output.
+  nl -ba src/telemetry/tracing.py | sed -n '56,80p;107,125p'
+    Parent/child span context and SDK-generated trace URL.
+  nl -ba src/telemetry/delivery.py | sed -n '47,65p'
+    Safe OTLP receipt capture.
+  nl -ba src/main.py | sed -n '169,226p'
+    Health, authentication, request controls and shared Redis budgets.
+  nl -ba Dockerfile | sed -n '1,33p'
+    Locked uv install, multi-stage build and non-root user.
+  nl -ba deploy/redis/start.sh | sed -n '16,36p'
+    ACL, AOF/memory settings and authenticated FT._LIST readiness.
+  nl -ba src/static/app.js | sed -n '32,94p'
+    Request display, safe text insertion and waterfall.
+  nl -ba src/agent/budget.py | sed -n '3,24p'
+    Redis budget window and atomic counter.
+  nl -ba tests/test_semantic_cache.py | sed -n '24,46p;145,191p'
+    Exact retrieval/TTL, paraphrase hit, unrelated query and schema checks.
+
+For saved benchmark inputs and results, open README.md at the Production
+measurements heading (line 183) and evidence/railway_production_verification.ndjson.
+The recorded trace IDs, deployment and timestamps can also be matched
+via evidence/railway_api_runtime.ndjson and
+evidence/railway_langfuse_otlp_receipts.json.
+
+SUBMISSION CHECK
+
+Review the recorded output and 07–10 before submitting. Use the supplied
+saved forced-refresh record as the 09 fallback if the incident used three calls. Keep the existing nine
+screenshots and their provenance in evidence/README.md. Check the course
+portal for video runtime, upload format, links and grader access.
+GitHub publication remains pending approval. Keep the recording off any
+credentials, checkout tokens, private billing identifiers and raw logs
+that could expose project identifiers.

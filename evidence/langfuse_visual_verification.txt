@@ -28,3 +28,10 @@ These screenshots record visual checks for the local app’s Cloud traces.
 They are separate from Railway production verification. The previous
 automated stored-observation read-back returned HTTP 403 for traces:read
 and remains a failed read-back under the write-scoped runtime key.
+
+Submission preparation update, December 11, 2026
+
+The earlier review above records the state at cloud preflight. The final
+review masked account labels and profile icons on the repository copies
+of 01–03 and preserved the Desktop originals. See evidence/README.md
+for the screenshot inventory and the separate production visual evidence.

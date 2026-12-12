@@ -1,0 +1,2 @@
+PASS: Git and a scratch Docker context excluded 15 dummy credential paths.
+PASS: Git permits the placeholder .env.example. Docker retained the harmless control file.

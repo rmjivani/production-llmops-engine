@@ -9,10 +9,16 @@ __pycache__
 evidence
 audit
 .opspulse
+**/.opspulse
+**/.railway/config.json
+**/.config/gh/hosts.yml
+**/.netrc
 .agents
 .codex
 .aws
+**/.aws
 secrets
+**/secrets
 **/*.pem
 **/*.key
 .DS_Store
