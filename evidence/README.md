@@ -2,32 +2,44 @@
 
 ## Screenshots
 
-All nine files were supplied by the user. Each matched its Desktop source byte for byte before review. The checks covered PNG integrity, OCR and rendered content, with a comparison against known credential values performed in memory. Opaque pixel masks cover the areas documented below. Pixel comparison verified that the content outside those areas is identical to the originals. The Desktop sources were preserved.
+The original Desktop captures were preserved. Repository copies use opaque pixel masks in the areas listed below. PNG decoding, OCR, rendered review and in-memory checks against configured credential values verified the recording copies. Pixel comparison verified that the recording copies match the sources outside the masks.
 
-The source paths are on the Desktop under the filename pattern `Screenshot 2026-12-11 at HH.MM.SS.png`.
+Desktop source filenames follow the pattern `Screenshot YYYY-MM-DD at HH.MM.SS.png`.
 
-| Evidence | Desktop time | What it shows | Redaction |
+| Evidence | Desktop date and time | What it shows | Redaction |
 | --- | --- | --- | --- |
-| [01 · Langfuse tracing overview](01_langfuse_tracing_overview.png) | 11.37.40 | Stored Cloud observations from the local application, including the cache, embeddings, Redis, generation and tools | Account labels and profile icon |
-| [02 · Langfuse trace hierarchy](02_langfuse_trace_hierarchy.png) | 11.41.54 | Local tool-loop trace with nested observations and duration | Account labels and profile icon |
-| [03 · Langfuse generation metadata](03_langfuse_generation_metadata.png) | 11.43.10 | Model, SDK and invocation metadata for the same local trace | Account labels and profile icon |
-| [04 · Railway production services](04_railway_production_services.png) | 12.30.02 | OpsPulse production with the API and Redis services online | Dashboard project route and profile icons |
-| [05 · Railway private Redis](05_railway_private_redis.png) | 12.31.11 | Redis private DNS and networking configuration. Verify the absence of public access with the saved domain and proxy listings. | Dashboard profile icon |
-| [06 · Production HTTPS health](06_production_https_health.png) | 12.32.35 | Public health URL and ready flags for Redis, vector index, embeddings, generation configuration and trace project resolution | Browser profile icon |
-| [11 · Stored production Langfuse trace](11_production_langfuse_trace.png) | 12.44.39 | Agent Request and child observations for the production benchmark scenario `first-seen vector 4` | Account labels and profile icon |
-| [12 · Railway trial usage](12_railway_trial_usage.png) | 12.41.58 | Trial and credit view at capture time | None |
-| [13 · Langfuse tracing overview after production verification](13_langfuse_production_overview.png) | 12.44.09 | Stored observations in the shared Langfuse project under environment `default` | Account labels and profile icon |
+| [01 · Langfuse tracing overview](01_langfuse_tracing_overview.png) | 2026-12-11 11.37.40 | Stored Cloud observations from the local application, including the cache, embeddings, Redis, generation and tools | Account labels and profile icon |
+| [02 · Langfuse trace hierarchy](02_langfuse_trace_hierarchy.png) | 2026-12-11 11.41.54 | Local tool-loop trace with nested observations and duration | Account labels, profile icon and trace ID |
+| [03 · Langfuse generation metadata](03_langfuse_generation_metadata.png) | 2026-12-11 11.43.10 | Model, SDK and invocation metadata for the same local trace | Account labels, profile icon, trace and session IDs, project key and service instance ID |
+| [04 · Railway production services](04_railway_production_services.png) | 2026-12-11 12.30.02 | OpsPulse production with the API and Redis services online | Dashboard project route and profile icons |
+| [05 · Railway private Redis](05_railway_private_redis.png) | 2026-12-11 12.31.11 | Redis private DNS and networking configuration. Verify the absence of public access with the saved domain and proxy listings. | Dashboard profile icon |
+| [06 · Production HTTPS health](06_production_https_health.png) | 2026-12-11 12.32.35 | Public health URL and ready flags for Redis, vector index, embeddings, generation configuration and trace project resolution | Browser profile icon |
+| [07 · Production incident tool execution](07_production_tool_execution.png) | 2026-12-13 15.00.55 | Simulated INC-1042 result and a waterfall with one tool execution between two model generations | Access-token field, trace ID and browser sharing controls |
+| [08 · Production cache MISS](08_production_cache_miss.png) | 2026-12-13 15.03.54 | Staging Kubernetes access request with fresh generation, 354 input and 128 output tokens | Access-token field and trace ID |
+| [09 · Production cache HIT](09_production_cache_hit.png) | 2026-12-13 15.06.16 | Paraphrase served by semantic search, with zero generation tokens and recorded token and cost savings | Access-token field and trace ID |
+| [10 · Production forced bypass](10_production_force_bypass.png) | 2026-12-13 15.08.36 | Password-reset request with Force Cache Bypass selected and fresh generation | Access-token field and trace ID |
+| [11 · Stored production Langfuse trace](11_production_langfuse_trace.png) | 2026-12-11 12.44.39 | Agent Request and child observations for the production benchmark scenario `first-seen vector 4` | Account labels, profile icon and trace ID |
+| [12 · Railway trial usage](12_railway_trial_usage.png) | 2026-12-11 12.41.58 | Trial and credit view at capture time | None |
+| [13 · Langfuse tracing overview after production verification](13_langfuse_production_overview.png) | 2026-12-11 12.44.09 | Stored observations in the shared Langfuse project under environment `default` | Account labels and profile icon |
+| [14 · Langfuse cache MISS trace from the recording](14_langfuse_recording_cache_miss.png) | 2026-12-13 15.20.17 | Stored staging access request with embeddings, Redis vector search, generation and cache update | Account labels, profile icon and trace ID |
+| [15 · Langfuse incident trace from the recording](15_langfuse_recording_incident_trace.png) | 2026-12-13 15.18.48 | Stored incident trace with the tool execution and both generations, and metadata for the second generation | Account labels, profile icon, trace and session IDs, project key and service instance ID |
+| [16 · Railway status from recording day](16_railway_recording_status.png) | 2026-12-13 14.49.33 | OpsPulse production with 2/2 services online and trial balance of $4.80 with 28 days remaining | Account labels and profile icons |
 
-The earliest checked-in copies of 01–03 remain in the historical commits. Their account UI details are masked in the current tree. The history is preserved, and the publication recommendation is a private repository.
+Earlier commits retain account UI details from 01–03 and Langfuse identifiers from 02, 03 and 11. The current copies mask those details.
 
-Capture the next four screenshots during the same recording take. The [recording reference](../audit/OpsPulse_Recording_Reference.txt) has the exact prompts and fallback.
+## December 13 production recording
 
-| Pending | Capture |
+The timings are the cockpit's **Backend latency** readings from the recording. Langfuse shows its own trace durations in 14 and 15. The estimated generation cost saved applies to the single cache HIT.
+
+| Measurement | Recorded value |
 | --- | --- |
-| `07_production_cache_miss.png` | Staging access MISS and fresh token counts |
-| `08_production_semantic_hit.png` | Staging paraphrase HIT with similarity at least 0.95 |
-| `09_production_force_bypass.png` | Password reset with the force-bypass checkbox on and fresh counts. Use saved forced-refresh evidence if the budget precludes a new call. |
-| `10_production_tool_execution.png` | Simulated INC-1042 result and tool observation |
+| Cache MISS | 3.72 seconds |
+| Cache HIT | 424.54 milliseconds |
+| Cosine similarity | 0.99852 |
+| Tokens saved | 482 |
+| Estimated generation cost saved | $0.000346 |
+| Forced bypass | 2.39 seconds |
+| Incident tool execution | 7.35 seconds for the full incident request |
 
 ## Verification records
 

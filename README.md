@@ -2,7 +2,7 @@
 
 OpsPulse is AD331’s enterprise IT operations assistant. It answers synthetic IT policy questions and looks up incidents and service health in read-only simulated systems. FastAPI serves an operations cockpit with live cache outcomes, provider usage, estimated savings, and a measured execution waterfall.
 
-The verified local stack runs at [127.0.0.1:8020](http://127.0.0.1:8020/). The production cockpit runs on Railway at [https://opspulse-api-production-a7ccbdfc.up.railway.app](https://opspulse-api-production-a7ccbdfc.up.railway.app/). The video recording is **PENDING**.
+The verified local stack runs at [127.0.0.1:8020](http://127.0.0.1:8020/). The production cockpit runs on Railway at [https://opspulse-api-production-a7ccbdfc.up.railway.app](https://opspulse-api-production-a7ccbdfc.up.railway.app/). The production walkthrough was recorded on December 13, 2026. [Recording evidence](evidence/README.md#december-13-production-recording)
 
 ## Architecture
 
@@ -204,11 +204,11 @@ The exact initial request is in [ai_prompt_log.md](ai_prompt_log.md). Commit `eb
 - Redaction detects recognizable identifiers and known secret values. Arbitrary personal data should stay out of requests. Free-form inputs still go to the LLM after best-effort redaction.
 - Local ARM64 and Railway production measurements are reported separately. Latency depends on the embedding artifact, whether the vector is memoized, workload, and network path.
 - Langfuse acknowledged 18 of 18 sampled Railway request traces with HTTP 200 and zero rejected spans. Stored Cloud traces were visually verified. The ingestion-only runtime credentials return HTTP 403 on automated stored-observation read-back. The project shows environment `default`. Production attribution uses the Railway deployment window and corresponding trace records, including the matched first-seen benchmark trace in the supplied screenshot. [Delivery receipts](evidence/railway_langfuse_otlp_receipts.json) · [Stored production trace](evidence/11_production_langfuse_trace.png)
-- The last read-only estimate was four provider invocations available out of eight per 24-hour budget window. The current Redis quota counter and its expiry were unavailable for direct verification. Recording, screenshots 07–10, and GitHub publication are pending. [Recording reference](audit/OpsPulse_Recording_Reference.txt)
+- The last read-only estimate before the recording was four provider invocations available out of eight per 24-hour budget window. The Redis quota counter and its expiry were unavailable for direct verification. [Recording reference](audit/OpsPulse_Recording_Reference.txt)
 
 ## Evidence
 
-The [evidence index](evidence/README.md) links the nine reviewed screenshots, redaction details, and the remaining capture plan. The [final offline run](evidence/pytest_submission_offline.txt) recorded **43 passed**, seven Redis/MiniLM integration tests and one live provider/read-back test deselected, and one deprecation warning.
+The [evidence index](evidence/README.md) links 16 reviewed screenshots, redaction details, and measurements from the December 13 production recording. The [final offline run](evidence/pytest_submission_offline.txt) recorded **43 passed**, seven Redis/MiniLM integration tests and one live provider/read-back test deselected, and one deprecation warning.
 
 | Artifact | Contains |
 | --- | --- |
